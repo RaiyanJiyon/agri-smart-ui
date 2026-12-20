@@ -17,8 +17,12 @@ import {
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAuthStore } from '@/features/auth/store';
+import { logout } from '@/features/auth/api';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -161,6 +165,21 @@ function AppSidebar() {
 }
 
 function TopBar({ title }: { title: string }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const identity = useAuthStore((state) => state.identity);
+  async function handleLogout() {
+    try {
+      await logout();
+    } finally {
+      queryClient.clear();
+      router.replace('/login');
+      router.refresh();
+    }
+  }
+
+  const displayName = identity?.name || identity?.email || 'Account';
+  const initials = displayName.slice(0, 2).toUpperCase();
   return (
     <header className="sticky top-0 z-20 flex h-18 items-center justify-between border-b border-[#D4DAC8] bg-[#FDFDF8]/95 px-4 backdrop-blur sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
@@ -191,14 +210,14 @@ function TopBar({ title }: { title: string }) {
             }
           >
             <span className="flex size-8 items-center justify-center rounded-full bg-[#132A1D] text-xs font-semibold text-[#FDFDF8]">
-              AR
+              {initials}
             </span>
             <span className="hidden text-left sm:block">
               <span className="block text-sm font-semibold leading-none">
-                Amina Rahman
+                  {displayName}
               </span>
               <span className="mt-1 block text-[11px] font-normal text-[#68756B]">
-                Green Valley Farm
+                  {identity?.email ?? 'Signed in'}
               </span>
             </span>
             <ChevronDown className="hidden size-4 sm:block" />
@@ -224,7 +243,7 @@ function TopBar({ title }: { title: string }) {
 
             {/* FIX: Wrapped logout in its own group to satisfy Base UI context requirements */}
             <DropdownMenuGroup>
-              <DropdownMenuItem className="rounded-xl px-3 py-2 text-[#B42318] focus:bg-[#FDECEA] focus:text-[#B42318]">
+              <DropdownMenuItem onClick={handleLogout} className="rounded-xl px-3 py-2 text-[#B42318] focus:bg-[#FDECEA] focus:text-[#B42318]">
                 <LogOut className="mr-2 size-4" /> Log Out
               </DropdownMenuItem>
             </DropdownMenuGroup>

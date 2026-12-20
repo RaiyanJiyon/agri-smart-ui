@@ -3,6 +3,8 @@
 import { Mail, LockKeyhole } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 
 import {
   AuthField,
@@ -12,16 +14,38 @@ import {
   authLinkClass,
 } from '@/features/auth/AuthShell';
 import { Heading } from './AuthHeading';
+import { ApiError } from '@/shared/api/api-error';
+import { login } from './api';
 
 export function LoginForm() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
-
-    // TODO: Replace with actual logic (e.g., Zod validation + Supabase signIn)
-    setTimeout(() => setLoading(false), 1000);
+    setError('');
+    const values = new FormData(event.currentTarget);
+    try {
+      await login({
+        email: String(values.get('email') ?? '').trim(),
+        password: String(values.get('password') ?? ''),
+      });
+      queryClient.clear();
+      const requestedPath = new URLSearchParams(window.location.search).get('next');
+      const destination =
+        requestedPath?.startsWith('/') && !requestedPath.startsWith('//')
+          ? requestedPath
+          : '/dashboard';
+      router.replace(destination);
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof ApiError ? cause.message : 'Unable to log in. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -31,7 +55,7 @@ export function LoginForm() {
         title="Welcome Back"
         copy="Log in to continue growing smarter with AgriSmart."
       />
-      <form onSubmit={submit} className="space-y-5" noValidate>
+      <form onSubmit={submit} className="space-y-5">
         <AuthField
           name="email"
           label="Email"
@@ -39,6 +63,7 @@ export function LoginForm() {
           autoComplete="email"
           placeholder="farmer@example.com"
           icon={<Mail className="size-4" />}
+          required
         />
         <AuthField
           name="password"
@@ -47,16 +72,10 @@ export function LoginForm() {
           autoComplete="current-password"
           placeholder="Enter your password"
           icon={<LockKeyhole className="size-4" />}
+          required
         />
-        <div className="flex items-center justify-between gap-4 text-xs text-[#68756B]">
-          <label className="flex items-center gap-2">
-            <input
-              name="remember"
-              type="checkbox"
-              className="size-4 accent-[#132A1D]"
-            />
-            Remember me
-          </label>
+        {error && <p role="alert" className="text-sm text-[#B42318]">{error}</p>}
+        <div className="flex items-center justify-end gap-4 text-xs text-[#68756B]">
           <Link href="/forgot-password" className={authLinkClass}>
             Forgot password?
           </Link>
