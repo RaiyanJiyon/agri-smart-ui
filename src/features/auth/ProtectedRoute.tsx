@@ -4,8 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from './store';
-import { apiRequest } from '@/shared/api/api-client';
-import type { Profile } from '@/features/profile/api';
+import { getCurrentProfile } from '@/features/profile/api';
 import { queryKeys } from '@/shared/api/query-keys';
 
 export function ProtectedRoute({
@@ -23,7 +22,7 @@ export function ProtectedRoute({
 
   useEffect(() => {
     let active = true;
-    void apiRequest<Profile>('/profile/me', { authenticated: true })
+    void getCurrentProfile()
       .then((profile) => {
         if (!active) return;
         queryClient.setQueryData(queryKeys.profile.current, profile);

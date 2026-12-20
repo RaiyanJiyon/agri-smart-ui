@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/shared/api/query-keys';
 import { getCurrentProfile, updateCurrentProfile } from './api';
-import type { UpdateProfileInput } from './api';
+import type { UpdateProfileInput } from './types';
 
 export function useCurrentProfile() {
   return useQuery({

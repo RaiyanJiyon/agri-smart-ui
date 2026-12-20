@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/shared/api/query-keys';
 import { createFarm, deleteFarm, getMyFarms, updateFarm } from './api';
-import type { CreateFarmInput, UpdateFarmInput } from './api';
+import type { CreateFarmInput, UpdateFarmInput } from './types';
 
 export function useMyFarms() {
   return useQuery({

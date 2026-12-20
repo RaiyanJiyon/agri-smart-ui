@@ -1,25 +1,5 @@
 import { apiRequest } from '@/shared/api/api-client';
-
-export type FarmAreaUnit = 'acre' | 'hectare' | 'bigha' | 'katha';
-
-export interface Farm {
-  _id: string;
-  name: string;
-  location: string;
-  area: number;
-  areaUnit: FarmAreaUnit;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-export interface CreateFarmInput {
-  name: string;
-  location: string;
-  area: number;
-  areaUnit: FarmAreaUnit;
-}
-
-export type UpdateFarmInput = Partial<CreateFarmInput>;
+import type { CreateFarmInput, Farm, UpdateFarmInput } from './types';
 
 export function getMyFarms(): Promise<Farm[]> {
   return apiRequest<Farm[]>('/farms', { authenticated: true });
