@@ -63,8 +63,6 @@ const mainItems = [
   { title: 'AI Assistant', to: '/ai-assistant' as const, icon: Bot },
 ];
 
-const futureItems = [{ title: 'Farms', icon: Map }];
-
 function Brand() {
   const { state, isMobile } = useSidebar();
   return (
@@ -145,18 +143,17 @@ function AppSidebar() {
                   <span>Profile</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              {futureItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton
-                    disabled
-                    tooltip={`${item.title} — coming soon`}
-                    className="h-11 rounded-full px-3 text-[#FDFDF8]/38 disabled:opacity-100"
-                  >
-                    <item.icon className="size-4.5" />
-                    <span>{item.title}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  render={<Link href="/farms" />}
+                  isActive={pathname === '/farms'}
+                  tooltip="Farms"
+                  className={`h-11 rounded-full px-3 text-sm transition-colors ${pathname === '/farms' ? 'bg-[#FDFDF8] text-[#132A1D] hover:bg-[#FDFDF8] hover:text-[#132A1D]' : 'text-[#FDFDF8]/72 hover:bg-[#FDFDF8]/10 hover:text-[#FDFDF8]'}`}
+                >
+                  <Map className="size-4.5" />
+                  <span>Farms</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
