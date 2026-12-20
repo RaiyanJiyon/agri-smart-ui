@@ -1,26 +1,23 @@
 import { Eyebrow, PillButton } from '@/shared/components/layout/ui';
-import n1 from '../../../../public/assets/news-1.jpg';
-import n2 from '../../../../public/assets/news-2.jpg';
-import n3 from '../../../../public/assets/news-3.jpg';
 import Image from 'next/image';
 
 const posts = [
   {
-    img: n1,
+    img: '/assets/news-1.jpg',
     tag: 'AI Advisory',
     title:
       'How AI crop recommendations are helping smallholder farmers choose the right crop.',
     date: 'October 30, 2025',
   },
   {
-    img: n2,
+    img: '/assets/news-2.jpg',
     tag: 'Crop Health',
     title:
       '5 early signs of plant disease to watch for, and what a photo diagnosis can reveal.',
     date: 'October 20, 2025',
   },
   {
-    img: n3,
+    img: '/assets/news-3.jpg',
     tag: 'Soil Data',
     title:
       'How soil data on NPK and pH improves yield predictions season after season.',

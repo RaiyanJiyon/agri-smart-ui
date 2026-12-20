@@ -1,7 +1,6 @@
 import { ArrowRight, Eye, EyeOff, Leaf, LoaderCircle } from 'lucide-react';
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import authField from '../../../public/assets/sunset-field-walk.jpg';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -10,7 +9,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
     <div className="grid min-h-[calc(100vh-2.5rem)] w-full overflow-hidden rounded-[2rem] bg-[#FDFDF8] shadow-2xl md:grid-cols-[minmax(0,1fr)_minmax(430px,0.9fr)] md:rounded-[2.5rem]">
       <section className="relative hidden overflow-hidden md:block">
         <Image
-          src={authField}
+          src="/assets/sunset-field-walk.jpg"
           alt="Farmer operating agricultural technology over a field at sunset"
           className="absolute inset-0 size-full object-cover"
           width={1360}

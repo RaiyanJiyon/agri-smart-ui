@@ -14,6 +14,8 @@ jobs:
   lint-and-typecheck:
     name: Lint & Type Check
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:5000/api/v1
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -45,6 +47,8 @@ jobs:
   build-nextjs:
     name: Build Next.js Application
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:5000/api/v1
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4

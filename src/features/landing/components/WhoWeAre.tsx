@@ -1,7 +1,5 @@
 import Image from 'next/image';
 import { Eyebrow, PillButton } from '@/shared/components/layout/ui';
-import who1 from '../../../../public/assets/who-1.jpg';
-import who2 from '../../../../public/assets/who-2.jpg';
 
 export function WhoWeAre() {
   return (
@@ -27,7 +25,7 @@ export function WhoWeAre() {
 
       <div className="relative">
         <Image
-          src={who1}
+          src="/assets/who-1.jpg"
           alt="Operator flying a spraying drone over a field at sunset"
           width={1024}
           height={768}
@@ -35,7 +33,7 @@ export function WhoWeAre() {
           className="ml-auto w-[85%] rounded-[2rem] object-cover shadow-xl"
         />
         <Image
-          src={who2}
+          src="/assets/who-2.jpg"
           alt="Drone flying over rolling farmland"
           width={816}
           height={816}

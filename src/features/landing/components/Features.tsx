@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { Eyebrow } from '@/shared/components/layout/ui';
-import featuresImg from '../../../../public/assets/features.jpg';
 import Image from 'next/image';
 
 const features = [
@@ -41,7 +40,7 @@ export function Features() {
 
       <div className="mt-12 grid gap-10 md:grid-cols-2 md:items-start">
         <Image
-          src={featuresImg}
+          src="/assets/features.jpg"
           alt="Drone lowering a payload crate over misty fields"
           width={1024}
           height={1024}

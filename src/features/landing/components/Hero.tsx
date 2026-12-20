@@ -3,8 +3,6 @@ import { useState } from 'react';
 import { Menu, X, MousePointer2 } from 'lucide-react';
 import { Logo, PillButton } from '@/shared/components/layout/ui';
 import Image from 'next/image';
-import heroField from '../../../../public/assets/hero-field.jpg';
-import drone from '../../../../public/assets/drone-cutout.png';
 
 const navLinks = [
   { label: 'About Us', href: '#about-us' },
@@ -20,7 +18,7 @@ export function Hero() {
     <header className="relative">
       <div className="relative overflow-hidden rounded-[2rem] md:rounded-[2.5rem]">
         <Image
-          src={heroField}
+          src="/assets/hero-field.jpg"
           alt="Aerial view of farmland crop rows at golden hour"
           priority
           width={1920}
@@ -85,7 +83,7 @@ export function Hero() {
           <div className="relative mx-auto mt-14 max-w-3xl md:mt-20">
             <div className="pointer-events-none absolute left-0 right-0 top-1/2 h-24 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,#D9A15B_0%,transparent_70%)] opacity-60 blur-2xl" />
             <Image
-              src={drone}
+              src="/assets/drone-cutout.png"
               alt="AgriSmart agricultural drone visual"
               width={1024}
               height={640}
