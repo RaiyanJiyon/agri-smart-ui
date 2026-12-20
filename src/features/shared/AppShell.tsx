@@ -4,7 +4,6 @@ import {
   Bell,
   Bot,
   ChevronDown,
-  CircleUserRound,
   LayoutDashboard,
   Leaf,
   LogOut,
@@ -64,10 +63,7 @@ const mainItems = [
   { title: 'AI Assistant', to: '/ai-assistant' as const, icon: Bot },
 ];
 
-const futureItems = [
-  { title: 'Farms', icon: Map },
-  { title: 'Profile', icon: CircleUserRound },
-];
+const futureItems = [{ title: 'Farms', icon: Map }];
 
 function Brand() {
   const { state, isMobile } = useSidebar();
@@ -138,6 +134,17 @@ function AppSidebar() {
           </p>
           <SidebarGroupContent>
             <SidebarMenu className="gap-2">
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  render={<Link href="/profile" />}
+                  isActive={pathname === '/profile'}
+                  tooltip="Profile"
+                  className={`h-11 rounded-full px-3 text-sm transition-colors ${pathname === '/profile' ? 'bg-[#FDFDF8] text-[#132A1D] hover:bg-[#FDFDF8] hover:text-[#132A1D]' : 'text-[#FDFDF8]/72 hover:bg-[#FDFDF8]/10 hover:text-[#FDFDF8]'}`}
+                >
+                  <UserRound className="size-4.5" />
+                  <span>Profile</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               {futureItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
@@ -214,10 +221,10 @@ function TopBar({ title }: { title: string }) {
             </span>
             <span className="hidden text-left sm:block">
               <span className="block text-sm font-semibold leading-none">
-                  {displayName}
+                {displayName}
               </span>
               <span className="mt-1 block text-[11px] font-normal text-[#68756B]">
-                  {identity?.email ?? 'Signed in'}
+                {identity?.email ?? 'Signed in'}
               </span>
             </span>
             <ChevronDown className="hidden size-4 sm:block" />
@@ -231,7 +238,10 @@ function TopBar({ title }: { title: string }) {
               <DropdownMenuLabel className="px-3 py-2">
                 My account
               </DropdownMenuLabel>
-              <DropdownMenuItem className="rounded-xl px-3 py-2 focus:bg-[#E7EBDA] focus:text-[#132A1D]">
+              <DropdownMenuItem
+                render={<Link href="/profile" />}
+                className="rounded-xl px-3 py-2 focus:bg-[#E7EBDA] focus:text-[#132A1D]"
+              >
                 <UserRound className="mr-2 size-4" /> Profile
               </DropdownMenuItem>
               <DropdownMenuItem className="rounded-xl px-3 py-2 focus:bg-[#E7EBDA] focus:text-[#132A1D]">
@@ -243,7 +253,10 @@ function TopBar({ title }: { title: string }) {
 
             {/* FIX: Wrapped logout in its own group to satisfy Base UI context requirements */}
             <DropdownMenuGroup>
-              <DropdownMenuItem onClick={handleLogout} className="rounded-xl px-3 py-2 text-[#B42318] focus:bg-[#FDECEA] focus:text-[#B42318]">
+              <DropdownMenuItem
+                onClick={handleLogout}
+                className="rounded-xl px-3 py-2 text-[#B42318] focus:bg-[#FDECEA] focus:text-[#B42318]"
+              >
                 <LogOut className="mr-2 size-4" /> Log Out
               </DropdownMenuItem>
             </DropdownMenuGroup>
