@@ -30,6 +30,8 @@ Crop recommendation creation responds with HTTP 201 after creating a record and 
 
 Assistant message sending is a synchronous HTTP request in the current route/controller and returns `{userMessage,assistantMessage}`. Fetch conversation history from its messages endpoint. A generation failure can return an API error even though the user's message has already been persisted, so refresh history after a failed send before offering a retry. Do not assume a streaming protocol exists.
 
+The conversation `DELETE /ai-assistant/:conversationId` route currently sets the conversation status to `completed` and retains the conversation and its messages. The UI should present this behavior as finishing a conversation. A true delete action needs a backend change and a clear message retention policy.
+
 ## Confirmed implementation notes
 
 - The shared client correctly handles the standard success envelope, API error envelope, credentials, JSON content type, `FormData` content type omission, and a shared refresh promise for concurrent 401 responses.

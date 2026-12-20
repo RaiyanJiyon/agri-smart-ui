@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Bell,
   Bot,
   ChevronDown,
   LayoutDashboard,
@@ -22,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/features/auth/store';
 import { logout } from '@/features/auth/api';
+import { NotificationsPanel } from '@/features/notifications/NotificationsPanel';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -193,16 +193,7 @@ function TopBar({ title }: { title: string }) {
         </h1>
       </div>
       <div className="flex items-center gap-2 sm:gap-3">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Notifications"
-          className="relative size-10 rounded-full text-[#1F3527] hover:bg-[#E7EBDA] hover:text-[#132A1D]"
-        >
-          <Bell className="size-5" />
-          <span className="absolute right-2 top-2 size-2 rounded-full border-2 border-[#FDFDF8] bg-[#D9A15B]" />
-        </Button>
+        <NotificationsPanel />
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
