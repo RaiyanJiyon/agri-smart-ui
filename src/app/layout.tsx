@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Plus_Jakarta_Sans, Poppins } from 'next/font/google';
 import './globals.css';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { QueryProvider } from './query-provider';
 
 const jakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta',
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       className={`${jakarta.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-background text-foreground antialiased">
-        <TooltipProvider>{children}</TooltipProvider>
+        <TooltipProvider>
+          <QueryProvider>{children}</QueryProvider>
+        </TooltipProvider>
       </body>
     </html>
   );
