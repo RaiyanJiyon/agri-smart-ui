@@ -16,7 +16,9 @@ export function useUpdateCurrentProfile() {
     mutationFn: (input: UpdateProfileInput) => updateCurrentProfile(input),
     onSuccess: async (profile) => {
       queryClient.setQueryData(queryKeys.profile.current, profile);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.dashboard.all,
+      });
     },
   });
 }

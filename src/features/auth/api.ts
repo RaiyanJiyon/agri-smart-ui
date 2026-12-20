@@ -62,7 +62,10 @@ export function requestPasswordReset(email: string): Promise<null> {
   });
 }
 
-export async function resetPassword(token: string, newPassword: string): Promise<null> {
+export async function resetPassword(
+  token: string,
+  newPassword: string
+): Promise<null> {
   const result = await apiRequest<null>('/auth/reset-password', {
     method: 'POST',
     body: JSON.stringify({ token, newPassword }),

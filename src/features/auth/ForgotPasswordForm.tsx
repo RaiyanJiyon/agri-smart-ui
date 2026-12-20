@@ -42,7 +42,11 @@ export function ForgotPasswordForm() {
       await requestPasswordReset(String(values.get('email') ?? '').trim());
       setSent(true);
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'Unable to request a reset email. Please try again.');
+      setError(
+        cause instanceof ApiError
+          ? cause.message
+          : 'Unable to request a reset email. Please try again.'
+      );
     } finally {
       setLoading(false);
     }
@@ -54,7 +58,7 @@ export function ForgotPasswordForm() {
         title="Forgot Your Password?"
         copy="Enter your email and we’ll send you a secure link to reset your password."
       />
-        <form onSubmit={submit} className="space-y-6">
+      <form onSubmit={submit} className="space-y-6">
         <AuthField
           name="email"
           label="Email"
@@ -64,8 +68,17 @@ export function ForgotPasswordForm() {
           icon={<Mail className="size-4" />}
           required
         />
-        {error && <p role="alert" className="text-sm text-[#B42318]">{error}</p>}
-        {sent && <p role="status" className="text-sm text-[#21633A]">If an account matches that email, a password reset link has been sent.</p>}
+        {error && (
+          <p role="alert" className="text-sm text-[#B42318]">
+            {error}
+          </p>
+        )}
+        {sent && (
+          <p role="status" className="text-sm text-[#21633A]">
+            If an account matches that email, a password reset link has been
+            sent.
+          </p>
+        )}
         <SubmitButton loading={loading}>Send Reset Link</SubmitButton>
       </form>
       <p className="mt-7 text-center text-sm">

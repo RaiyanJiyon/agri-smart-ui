@@ -4,7 +4,12 @@ import { create } from 'zustand';
 
 interface AuthState {
   accessToken: string | null;
-  identity: { userId: string; email: string; role: string; name?: string } | null;
+  identity: {
+    userId: string;
+    email: string;
+    role: string;
+    name?: string;
+  } | null;
   setAccessToken: (accessToken: string) => void;
   setName: (name: string) => void;
   clearAccessToken: () => void;

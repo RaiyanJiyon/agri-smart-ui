@@ -30,7 +30,9 @@ export function RegisterForm() {
     const password = String(values.get('password') ?? '');
     const passwordResult = passwordSchema.safeParse(password);
     if (!passwordResult.success) {
-      setError(passwordResult.error.issues[0]?.message ?? 'Enter a valid password.');
+      setError(
+        passwordResult.error.issues[0]?.message ?? 'Enter a valid password.'
+      );
       return;
     }
     if (password !== String(values.get('confirm') ?? '')) {
@@ -45,9 +47,15 @@ export function RegisterForm() {
         password,
       });
       setRegisteredEmail(String(values.get('email') ?? '').trim());
-      setSuccess('Account created. Open the verification link sent to your email, then log in.');
+      setSuccess(
+        'Account created. Open the verification link sent to your email, then log in.'
+      );
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'Unable to create your account. Please try again.');
+      setError(
+        cause instanceof ApiError
+          ? cause.message
+          : 'Unable to create your account. Please try again.'
+      );
     } finally {
       setLoading(false);
     }
@@ -91,9 +99,14 @@ export function RegisterForm() {
           minLength={8}
           maxLength={100}
         />
-        {error && <p role="alert" className="text-sm text-[#B42318]">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-[#B42318]">
+            {error}
+          </p>
+        )}
         <p className="-mt-3 text-xs text-[#68756B]">
-          Use 8–100 characters, including an uppercase letter, a number, and a special character.
+          Use 8–100 characters, including an uppercase letter, a number, and a
+          special character.
         </p>
         <AuthField
           name="confirm"
@@ -111,7 +124,12 @@ export function RegisterForm() {
       {success && (
         <p className="mt-3 text-center text-sm text-[#21633A]">
           {success}{' '}
-          <Link href={`/verify-email?email=${encodeURIComponent(registeredEmail)}`} className="font-semibold underline">Resend verification</Link>
+          <Link
+            href={`/verify-email?email=${encodeURIComponent(registeredEmail)}`}
+            className="font-semibold underline"
+          >
+            Resend verification
+          </Link>
         </p>
       )}
       <p className="mt-7 text-center text-sm text-[#68756B]">
