@@ -120,7 +120,7 @@ export function DashboardView() {
 
         {dashboard.isPending ? (
           <DashboardLoading />
-        ) : dashboard.isError ? (
+        ) : dashboard.isError && !dashboard.data ? (
           <div className={`${cardClass} p-6`}>
             <p role="alert" className="text-sm text-[#B42318]">
               {dashboard.error instanceof ApiError
@@ -137,7 +137,14 @@ export function DashboardView() {
             </Button>
           </div>
         ) : (
-          <DashboardData summary={dashboard.data} />
+          <>
+            {dashboard.isError && (
+              <p role="status" className="mb-4 text-sm text-[#8A5A16]">
+                Couldn’t refresh your dashboard. Showing the last saved data.
+              </p>
+            )}
+            <DashboardData summary={dashboard.data} />
+          </>
         )}
       </div>
     </AppShell>

@@ -17,6 +17,17 @@ import { Heading } from './AuthHeading';
 import { ApiError } from '@/shared/api/api-error';
 import { login } from './api';
 
+function getSafeDestination(path: string | null) {
+  if (!path?.startsWith('/')) return '/dashboard';
+  try {
+    const destination = new URL(path, window.location.origin);
+    if (destination.origin !== window.location.origin) return '/dashboard';
+    return `${destination.pathname}${destination.search}${destination.hash}`;
+  } catch {
+    return '/dashboard';
+  }
+}
+
 export function LoginForm() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -34,15 +45,17 @@ export function LoginForm() {
         password: String(values.get('password') ?? ''),
       });
       queryClient.clear();
-      const requestedPath = new URLSearchParams(window.location.search).get('next');
-      const destination =
-        requestedPath?.startsWith('/') && !requestedPath.startsWith('//')
-          ? requestedPath
-          : '/dashboard';
-      router.replace(destination);
+      const requestedPath = new URLSearchParams(window.location.search).get(
+        'next'
+      );
+      router.replace(getSafeDestination(requestedPath));
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'Unable to log in. Please try again.');
+      setError(
+        cause instanceof ApiError
+          ? cause.message
+          : 'Unable to log in. Please try again.'
+      );
     } finally {
       setLoading(false);
     }
@@ -74,7 +87,11 @@ export function LoginForm() {
           icon={<LockKeyhole className="size-4" />}
           required
         />
-        {error && <p role="alert" className="text-sm text-[#B42318]">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-[#B42318]">
+            {error}
+          </p>
+        )}
         <div className="flex items-center justify-end gap-4 text-xs text-[#68756B]">
           <Link href="/forgot-password" className={authLinkClass}>
             Forgot password?

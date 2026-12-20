@@ -78,7 +78,7 @@ export function ProfileView() {
           <div className={`${cardClass} p-6`} role="status">
             Loading profile…
           </div>
-        ) : profileQuery.isError ? (
+        ) : profileQuery.isError && !profileQuery.data ? (
           <div className={`${cardClass} p-6`}>
             <p role="alert" className="text-sm text-[#B42318]">
               {profileQuery.error instanceof ApiError
@@ -99,6 +99,11 @@ export function ProfileView() {
             onSubmit={form.handleSubmit(submit)}
             className={`${cardClass} p-5 sm:p-7`}
           >
+            {profileQuery.isError && (
+              <p role="status" className="mb-4 text-sm text-[#8A5A16]">
+                Couldn’t refresh your profile. Showing the last saved details.
+              </p>
+            )}
             <div className="grid gap-5 sm:grid-cols-2">
               {fields.map((field) => {
                 const error = form.formState.errors[field.name]?.message;

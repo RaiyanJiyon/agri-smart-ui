@@ -108,6 +108,9 @@ export function AuthField({
           {...props}
           type={password && visible ? 'text' : type}
           aria-invalid={Boolean(error)}
+          aria-describedby={
+            error ? `${props.id ?? props.name ?? 'field'}-error` : undefined
+          }
           className={`h-12 w-full rounded-2xl border bg-[#FDFDF8] pl-11 pr-11 text-sm text-[#132A1D] outline-none transition-shadow placeholder:text-[#68756B]/70 focus:border-[#132A1D] focus:ring-4 focus:ring-[#132A1D]/10 ${error ? 'border-[#B42318]' : 'border-[#D4DAC8]'}`}
         />
         {password && (
@@ -124,7 +127,12 @@ export function AuthField({
         )}
       </span>
       {error && (
-        <span className="mt-1.5 block text-xs text-[#B42318]">{error}</span>
+        <span
+          id={`${props.id ?? props.name ?? 'field'}-error`}
+          className="mt-1.5 block text-xs text-[#B42318]"
+        >
+          {error}
+        </span>
       )}
     </label>
   );
@@ -133,14 +141,17 @@ export function AuthField({
 export function SubmitButton({
   children,
   loading = false,
+  disabled = false,
 }: {
   children: ReactNode;
   loading?: boolean;
+  disabled?: boolean;
 }) {
   return (
     <Button
       type="submit"
-      disabled={loading}
+      disabled={loading || disabled}
+      aria-busy={loading}
       className="group h-13 w-full justify-between rounded-full bg-[#132A1D] py-1.5 pl-6 pr-2 text-sm font-semibold text-[#FDFDF8] shadow-lg hover:bg-[#1F3527]"
     >
       <span className="flex-1 text-center">

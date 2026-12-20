@@ -20,7 +20,9 @@ export function VerifyEmailForm() {
 
   async function verify() {
     if (!token) {
-      setError('This verification link is missing its token. Request a new email below.');
+      setError(
+        'This verification link is missing its token. Request a new email below.'
+      );
       return;
     }
     setLoading(true);
@@ -30,7 +32,11 @@ export function VerifyEmailForm() {
       await verifyEmail(token);
       setMessage('Your email is verified. You can log in now.');
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'Unable to verify this email.');
+      setError(
+        cause instanceof ApiError
+          ? cause.message
+          : 'Unable to verify this email.'
+      );
     } finally {
       setLoading(false);
     }
@@ -46,9 +52,15 @@ export function VerifyEmailForm() {
     setMessage('');
     try {
       await resendVerificationEmail(email.trim());
-      setMessage('If the account is unverified, a new verification email has been sent.');
+      setMessage(
+        'If the account is unverified, a new verification email has been sent.'
+      );
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : 'Unable to resend the verification email.');
+      setError(
+        cause instanceof ApiError
+          ? cause.message
+          : 'Unable to resend the verification email.'
+      );
     } finally {
       setResending(false);
     }
@@ -57,31 +69,68 @@ export function VerifyEmailForm() {
   return (
     <AuthShell>
       <div className="mb-8 text-center">
-        <h1 className="text-3xl font-semibold text-[#132A1D] sm:text-4xl">Verify Your Email</h1>
+        <h1 className="text-3xl font-semibold text-[#132A1D] sm:text-4xl">
+          Verify Your Email
+        </h1>
         <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[#68756B]">
-          Open the verification link sent to your email. The link contains a secure token.
+          Open the verification link sent to your email. The link contains a
+          secure token.
         </p>
       </div>
       <div className="space-y-5">
-        {token && <Button type="button" disabled={loading} onClick={verify} className="h-13 w-full rounded-full bg-[#132A1D] text-sm font-semibold text-[#FDFDF8] hover:bg-[#1F3527]">{loading ? 'Please wait…' : 'Verify Email'}</Button>}
-        {error && <p role="alert" className="text-sm text-[#B42318]">{error}</p>}
-        {message && <p role="status" className="text-sm text-[#21633A]">{message}</p>}
-        {!email && (
-          <label className="block text-sm font-medium text-[#1F3527]">
-            Email address
-            <span className="relative mt-2 block">
-              <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#68756B]" />
-              <input type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="h-12 w-full rounded-2xl border border-[#D4DAC8] bg-[#FDFDF8] pl-11 pr-4 text-sm outline-none focus:border-[#132A1D] focus:ring-4 focus:ring-[#132A1D]/10" />
-            </span>
-          </label>
+        {token && (
+          <Button
+            type="button"
+            disabled={loading}
+            onClick={verify}
+            className="h-13 w-full rounded-full bg-[#132A1D] text-sm font-semibold text-[#FDFDF8] hover:bg-[#1F3527]"
+          >
+            {loading ? 'Please wait…' : 'Verify Email'}
+          </Button>
         )}
+        {error && (
+          <p role="alert" className="text-sm text-[#B42318]">
+            {error}
+          </p>
+        )}
+        {message && (
+          <p role="status" className="text-sm text-[#21633A]">
+            {message}
+          </p>
+        )}
+        <label className="block text-sm font-medium text-[#1F3527]">
+          Email address
+          <span className="relative mt-2 block">
+            <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#68756B]" />
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="h-12 w-full rounded-2xl border border-[#D4DAC8] bg-[#FDFDF8] pl-11 pr-4 text-sm outline-none focus:border-[#132A1D] focus:ring-4 focus:ring-[#132A1D]/10"
+            />
+          </span>
+        </label>
         <p className="text-center text-sm text-[#68756B]">
           Didn&apos;t get the email?{' '}
-          <Button type="button" variant="link" disabled={resending} onClick={resend} className="h-auto p-0 font-semibold text-[#1F3527]">
+          <Button
+            type="button"
+            variant="link"
+            disabled={resending}
+            onClick={resend}
+            className="h-auto p-0 font-semibold text-[#1F3527]"
+          >
             {resending ? 'Sending…' : 'Resend verification email'}
           </Button>
         </p>
-        <p className="text-center text-sm"><Link href="/login" className="font-semibold text-[#1F3527] underline-offset-4 hover:underline">Back to Log In</Link></p>
+        <p className="text-center text-sm">
+          <Link
+            href="/login"
+            className="font-semibold text-[#1F3527] underline-offset-4 hover:underline"
+          >
+            Back to Log In
+          </Link>
+        </p>
       </div>
     </AuthShell>
   );

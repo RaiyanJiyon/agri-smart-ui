@@ -109,11 +109,11 @@ function ConversationList({
         </div>
       </div>
       <div className="flex-1 space-y-1 overflow-y-auto p-3">
-        {isLoading ? (
+        {isLoading && conversations.length === 0 ? (
           <p role="status" className="px-3 py-4 text-xs text-[#68756B]">
             Loading conversations…
           </p>
-        ) : error ? (
+        ) : error && conversations.length === 0 ? (
           <p role="alert" className="px-3 py-4 text-xs text-[#B42318]">
             {error}
           </p>
@@ -124,30 +124,37 @@ function ConversationList({
               : 'No conversations yet. Start a new one to ask your first question.'}
           </p>
         ) : (
-          filtered.map((conversation) => (
-            <Button
-              key={conversation._id}
-              type="button"
-              variant="ghost"
-              onClick={() => onSelect(conversation._id)}
-              className={`h-auto w-full flex-col items-start gap-0 rounded-2xl p-3 text-left whitespace-normal ${selectedId === conversation._id ? 'bg-[#FDFDF8] text-[#132A1D] shadow-sm hover:bg-[#FDFDF8] hover:text-[#132A1D]' : 'text-[#68756B] hover:bg-[#FDFDF8]/70 hover:text-[#132A1D]'}`}
-            >
-              <span className="flex w-full items-center justify-between gap-2">
-                <span className="block min-w-0 flex-1 truncate text-sm font-semibold">
-                  {conversation.title}
+          <>
+            {error && (
+              <p role="status" className="px-3 py-2 text-xs text-[#8A5A16]">
+                Couldn’t refresh conversations. Showing saved data.
+              </p>
+            )}
+            {filtered.map((conversation) => (
+              <Button
+                key={conversation._id}
+                type="button"
+                variant="ghost"
+                onClick={() => onSelect(conversation._id)}
+                className={`h-auto w-full flex-col items-start gap-0 rounded-2xl p-3 text-left whitespace-normal ${selectedId === conversation._id ? 'bg-[#FDFDF8] text-[#132A1D] shadow-sm hover:bg-[#FDFDF8] hover:text-[#132A1D]' : 'text-[#68756B] hover:bg-[#FDFDF8]/70 hover:text-[#132A1D]'}`}
+              >
+                <span className="flex w-full items-center justify-between gap-2">
+                  <span className="block min-w-0 flex-1 truncate text-sm font-semibold">
+                    {conversation.title}
+                  </span>
+                  {conversation.status === 'completed' && (
+                    <CheckCircle2
+                      className="size-3.5 shrink-0 text-[#68756B]"
+                      aria-label="Finished"
+                    />
+                  )}
                 </span>
-                {conversation.status === 'completed' && (
-                  <CheckCircle2
-                    className="size-3.5 shrink-0 text-[#68756B]"
-                    aria-label="Finished"
-                  />
-                )}
-              </span>
-              <span className="mt-1 block text-[11px] font-normal opacity-70">
-                {formatActivity(conversation.lastActivityAt)}
-              </span>
-            </Button>
-          ))
+                <span className="mt-1 block text-[11px] font-normal opacity-70">
+                  {formatActivity(conversation.lastActivityAt)}
+                </span>
+              </Button>
+            ))}
+          </>
         )}
       </div>
     </div>
@@ -576,7 +583,7 @@ export function AiAssistantView() {
                   </p>
                 )}
               </div>
-            ) : messagesQuery.isError ? (
+            ) : messagesQuery.isError && !messagesQuery.data ? (
               <div className="m-auto flex flex-col items-center gap-3 p-6 text-center">
                 <p role="alert" className="text-sm text-[#B42318]">
                   {apiError(messagesQuery.error)}
@@ -596,7 +603,10 @@ export function AiAssistantView() {
                 loading={messagesQuery.isPending}
                 sending={isSending}
                 pendingPrompt={pendingPrompt}
-                error={messageError}
+                error={
+                  messageError ||
+                  (messagesQuery.isError ? apiError(messagesQuery.error) : '')
+                }
               />
             )}
             <ConversationScrollButton className="border-[#D4DAC8] bg-[#FDFDF8] text-[#132A1D] hover:bg-[#E7EBDA]" />

@@ -231,6 +231,12 @@ export function FarmsView() {
           </form>
         )}
 
+        {farmsQuery.isError && farmsQuery.data && (
+          <p role="status" className="mb-4 text-sm text-[#8A5A16]">
+            Couldn’t refresh your farms. Showing the last saved data.
+          </p>
+        )}
+
         {farmsQuery.isPending ? (
           <div
             className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
@@ -244,7 +250,7 @@ export function FarmsView() {
               />
             ))}
           </div>
-        ) : farmsQuery.isError ? (
+        ) : farmsQuery.isError && !farmsQuery.data ? (
           <div className={`${cardClass} p-6`}>
             <p role="alert" className="text-sm text-[#B42318]">
               {displayError(farmsQuery.error)}

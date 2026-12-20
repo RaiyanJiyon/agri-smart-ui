@@ -307,9 +307,14 @@ export function DiseaseDetectionView() {
               </div>
             )}
 
-            {profileQuery.isError && (
+            {profileQuery.isError && !profileQuery.data && (
               <p role="alert" className="mt-4 text-sm text-[#B42318]">
                 Unable to load your profile. Try refreshing the page.
+              </p>
+            )}
+            {profileQuery.isError && profileQuery.data && (
+              <p role="status" className="mt-4 text-sm text-[#8A5A16]">
+                Couldn’t refresh your profile. Using the last saved profile.
               </p>
             )}
             {!profileQuery.isError &&
@@ -353,7 +358,7 @@ export function DiseaseDetectionView() {
               role="status"
               aria-label="Loading disease reports"
             />
-          ) : reportsQuery.isError ? (
+          ) : reportsQuery.isError && !reportsQuery.data ? (
             <div
               className={`${cardClass} flex min-h-80 flex-col justify-center p-6`}
             >
@@ -411,7 +416,7 @@ export function DiseaseDetectionView() {
                 />
               ))}
             </div>
-          ) : reportsQuery.isError ? (
+          ) : reportsQuery.isError && !reportsQuery.data ? (
             <div className={`${cardClass} p-5`}>
               <p role="alert" className="text-sm text-[#B42318]">
                 {errorMessage(reportsQuery.error)}
