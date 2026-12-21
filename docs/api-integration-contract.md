@@ -7,7 +7,7 @@ Audit basis: backend route registration, Zod request validators, controllers, Sw
 - JSON endpoints return `{ statusCode, success: true, message, data }`. The UI API client unwraps `data`; feature API functions should therefore use the endpoint payload as their return type.
 - Errors return `{ success: false, status, message, errorSources?, retryAfter? }`. The shared client converts this to `ApiError`.
 - Authenticated endpoints accept `Authorization: Bearer <accessToken>`. Login and refresh also set an HTTP-only `refreshToken` cookie; requests need `credentials: 'include'`. The shared API client already includes credentials and retries one authenticated 401 after refreshing.
-- `NEXT_PUBLIC_API_BASE_URL` must include `/api/v1`; the API's `CLIENT_URL` must allow the deployed UI origin.
+- `NEXT_PUBLIC_API_BASE_URL` must include `/api/v1`. Production frontend builds should set it to `https://agri-smart-api-meud.onrender.com/api/v1`; local development can use `http://localhost:5000/api/v1`. Set the production value in the frontend hosting provider's build environment as well, because Next.js embeds public environment variables at build time. The API's `CLIENT_URL` must allow the deployed UI origin.
 - Validation is strict for the documented JSON bodies. The UI should send only the named fields and should use numeric JSON values for numeric inputs.
 
 ## Endpoint map and UI status
