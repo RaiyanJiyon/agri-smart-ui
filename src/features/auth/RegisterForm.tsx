@@ -1,8 +1,9 @@
 'use client';
 
-import { Mail, LockKeyhole, UserRound } from 'lucide-react';
+import { CheckCircle2, Mail, LockKeyhole, UserRound } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 import {
   AuthField,
@@ -13,19 +14,20 @@ import {
 } from '@/features/auth/AuthShell';
 import { Heading } from './AuthHeading';
 import { ApiError } from '@/shared/api/api-error';
-import { register } from './api';
+import { register, resendVerificationEmail } from './api';
 import { passwordSchema } from './schemas';
 
 export function RegisterForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [registeredEmail, setRegisteredEmail] = useState('');
+  const [resending, setResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState('');
+  const [resendError, setResendError] = useState('');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
-    setSuccess('');
     const values = new FormData(event.currentTarget);
     const password = String(values.get('password') ?? '');
     const passwordResult = passwordSchema.safeParse(password);
@@ -47,9 +49,6 @@ export function RegisterForm() {
         password,
       });
       setRegisteredEmail(String(values.get('email') ?? '').trim());
-      setSuccess(
-        'Account created. Open the verification link sent to your email, then log in.'
-      );
     } catch (cause) {
       setError(
         cause instanceof ApiError
@@ -59,6 +58,86 @@ export function RegisterForm() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function resendVerification() {
+    setResending(true);
+    setResendError('');
+    setResendMessage('');
+    try {
+      await resendVerificationEmail(registeredEmail);
+      setResendMessage(
+        'If the account is still unverified, a new email is on its way.'
+      );
+    } catch (cause) {
+      setResendError(
+        cause instanceof ApiError
+          ? cause.message
+          : 'Unable to resend the email right now. Please try again.'
+      );
+    } finally {
+      setResending(false);
+    }
+  }
+
+  if (registeredEmail) {
+    return (
+      <AuthShell>
+        <section
+          className="py-8 text-center sm:py-12"
+          aria-labelledby="registration-success-title"
+        >
+          <div className="mx-auto mb-6 flex size-16 items-center justify-center rounded-full bg-[#E7F3E9] text-[#21633A]">
+            <CheckCircle2 className="size-8" aria-hidden="true" />
+          </div>
+          <h1
+            id="registration-success-title"
+            className="text-3xl font-semibold text-[#132A1D] sm:text-4xl"
+          >
+            Check your inbox
+          </h1>
+          <p className="mx-auto mt-4 max-w-sm text-sm leading-relaxed text-[#68756B] sm:text-base">
+            Your account is ready. We sent a verification link to:
+          </p>
+          <p className="mt-2 break-all text-base font-semibold text-[#132A1D] sm:text-lg">
+            {registeredEmail}
+          </p>
+          <p className="mx-auto mt-5 max-w-sm text-sm leading-relaxed text-[#68756B]">
+            Open the link in that email to verify your account. If it doesn’t
+            arrive soon, check your spam or junk folder.
+          </p>
+
+          <div className="mt-8 space-y-4">
+            <Button
+              type="button"
+              onClick={resendVerification}
+              disabled={resending}
+              aria-busy={resending}
+              className="h-12 w-full rounded-full bg-[#132A1D] text-sm font-semibold text-[#FDFDF8] hover:bg-[#1F3527]"
+            >
+              {resending ? 'Sending…' : 'Resend verification email'}
+            </Button>
+            {resendMessage && (
+              <p role="status" className="text-sm text-[#21633A]">
+                {resendMessage}
+              </p>
+            )}
+            {resendError && (
+              <p role="alert" className="text-sm text-[#B42318]">
+                {resendError}
+              </p>
+            )}
+          </div>
+
+          <p className="mt-8 text-sm text-[#68756B]">
+            Already verified?{' '}
+            <Link href="/login" className={authLinkClass}>
+              Log in
+            </Link>
+          </p>
+        </section>
+      </AuthShell>
+    );
   }
 
   return (
@@ -121,17 +200,6 @@ export function RegisterForm() {
         />
         <SubmitButton loading={loading}>Create an Account</SubmitButton>
       </form>
-      {success && (
-        <p className="mt-3 text-center text-sm text-[#21633A]">
-          {success}{' '}
-          <Link
-            href={`/verify-email?email=${encodeURIComponent(registeredEmail)}`}
-            className="font-semibold underline"
-          >
-            Resend verification
-          </Link>
-        </p>
-      )}
       <p className="mt-7 text-center text-sm text-[#68756B]">
         Already have an account?{' '}
         <Link href="/login" className={authLinkClass}>
