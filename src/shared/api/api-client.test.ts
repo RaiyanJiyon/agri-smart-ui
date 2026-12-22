@@ -39,7 +39,10 @@ function unauthorizedResponse(): Response {
 }
 
 beforeAll(async () => {
-  vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://localhost:5000/api/v1');
+  vi.stubEnv(
+    'NEXT_PUBLIC_API_BASE_URL',
+    'https://agri-smart-api-meud.onrender.com/api/v1'
+  );
   ({ apiRequest } = await import('./api-client'));
 });
 
