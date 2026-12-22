@@ -27,6 +27,13 @@ export function updateConversation(
   });
 }
 
+export function deleteConversation(id: string): Promise<null> {
+  return apiRequest<null>(`/ai-assistant/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    authenticated: true,
+  });
+}
+
 export function getConversationMessages(id: string): Promise<Message[]> {
   return apiRequest<Message[]>(
     `/ai-assistant/${encodeURIComponent(id)}/messages`,

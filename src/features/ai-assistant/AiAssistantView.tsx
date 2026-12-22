@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Bot,
   Check,
   CheckCircle2,
   Leaf,
@@ -11,6 +10,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Trash2,
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -18,6 +18,14 @@ import { z } from 'zod';
 import { AppShell } from '@/features/shared/AppShell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { ApiError } from '@/shared/api/api-error';
 import { useCurrentProfile } from '@/features/profile/queries';
 import {
@@ -35,8 +43,8 @@ import {
 import {
   Message as ChatMessage,
   MessageContent,
-  MessageResponse,
 } from '@/components/ai-elements/message';
+import { MarkdownResponse } from '@/components/ai-elements/markdown-response';
 import {
   PromptInput,
   PromptInputFooter,
@@ -47,6 +55,7 @@ import {
   useConversationMessages,
   useConversations,
   useCreateConversation,
+  useDeleteConversation,
   useSendConversationMessage,
   useUpdateConversation,
 } from './queries';
@@ -76,6 +85,7 @@ function ConversationList({
   error,
   onSelect,
   onNew,
+  onDelete,
 }: {
   conversations: Conversation[];
   selectedId?: string;
@@ -83,6 +93,7 @@ function ConversationList({
   error?: string;
   onSelect: (id: string) => void;
   onNew: () => void;
+  onDelete: (conversation: Conversation) => void;
 }) {
   const [search, setSearch] = useState('');
   const filtered = conversations.filter((conversation) =>
@@ -132,28 +143,42 @@ function ConversationList({
               </p>
             )}
             {filtered.map((conversation) => (
-              <Button
+              <div
                 key={conversation._id}
-                type="button"
-                variant="ghost"
-                onClick={() => onSelect(conversation._id)}
-                className={`h-auto w-full flex-col items-start gap-0 rounded-2xl p-3 text-left whitespace-normal ${selectedId === conversation._id ? 'bg-[#FDFDF8] text-[#132A1D] shadow-sm hover:bg-[#FDFDF8] hover:text-[#132A1D]' : 'text-[#68756B] hover:bg-[#FDFDF8]/70 hover:text-[#132A1D]'}`}
+                className={`group flex items-center gap-1 rounded-2xl ${selectedId === conversation._id ? 'bg-[#FDFDF8] text-[#132A1D] shadow-sm' : 'text-[#68756B] hover:bg-[#FDFDF8]/70 hover:text-[#132A1D]'}`}
               >
-                <span className="flex w-full items-center justify-between gap-2">
-                  <span className="block min-w-0 flex-1 truncate text-sm font-semibold">
-                    {conversation.title}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => onSelect(conversation._id)}
+                  className="h-auto min-w-0 flex-1 flex-col items-start gap-0 rounded-2xl p-3 text-left whitespace-normal hover:bg-transparent"
+                >
+                  <span className="flex w-full items-center justify-between gap-2">
+                    <span className="block min-w-0 flex-1 truncate text-sm font-semibold">
+                      {conversation.title}
+                    </span>
+                    {conversation.status === 'completed' && (
+                      <CheckCircle2
+                        className="size-3.5 shrink-0 text-[#68756B]"
+                        aria-label="Finished"
+                      />
+                    )}
                   </span>
-                  {conversation.status === 'completed' && (
-                    <CheckCircle2
-                      className="size-3.5 shrink-0 text-[#68756B]"
-                      aria-label="Finished"
-                    />
-                  )}
-                </span>
-                <span className="mt-1 block text-[11px] font-normal opacity-70">
-                  {formatActivity(conversation.lastActivityAt)}
-                </span>
-              </Button>
+                  <span className="mt-1 block text-[11px] font-normal opacity-70">
+                    {formatActivity(conversation.lastActivityAt)}
+                  </span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Delete ${conversation.title}`}
+                  onClick={() => onDelete(conversation)}
+                  className="mr-1 size-8 shrink-0 rounded-full text-[#68756B] opacity-70 hover:bg-[#FDECEA] hover:text-[#B42318] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
             ))}
           </>
         )}
@@ -207,17 +232,7 @@ function ChatMessages({
   return (
     <ConversationContent className="mx-auto w-full max-w-3xl gap-6 px-4 py-6 sm:px-6">
       {orderedMessages.map((message) => (
-        <div
-          key={message._id}
-          className={
-            message.role === 'assistant' ? 'flex items-start gap-3' : ''
-          }
-        >
-          {message.role === 'assistant' && (
-            <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-[#E7EBDA] text-[#132A1D]">
-              <Bot className="size-4" />
-            </span>
-          )}
+        <div key={message._id}>
           <ChatMessage from={message.role}>
             <MessageContent
               className={
@@ -226,7 +241,13 @@ function ChatMessages({
                   : 'bg-transparent px-0 py-1 text-[#1F3527]'
               }
             >
-              <MessageResponse>{message.content}</MessageResponse>
+              {message.role === 'assistant' ? (
+                <MarkdownResponse content={message.content} />
+              ) : (
+                <p className="whitespace-pre-wrap text-sm leading-relaxed">
+                  {message.content}
+                </p>
+              )}
             </MessageContent>
             {message.status === 'failed' && (
               <p className="text-xs text-[#B42318]">
@@ -241,7 +262,9 @@ function ChatMessages({
         <div className="flex items-start gap-3">
           <ChatMessage from="user">
             <MessageContent className="rounded-2xl rounded-br-md bg-[#132A1D] px-4 py-3 text-[#FDFDF8]">
-              <MessageResponse>{pendingPrompt}</MessageResponse>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed">
+                {pendingPrompt}
+              </p>
             </MessageContent>
           </ChatMessage>
         </div>
@@ -270,6 +293,7 @@ export function AiAssistantView() {
   const profileQuery = useCurrentProfile();
   const conversationsQuery = useConversations();
   const createConversation = useCreateConversation();
+  const deleteConversation = useDeleteConversation();
   const updateConversation = useUpdateConversation();
   const sendMessage = useSendConversationMessage();
   const [selectedConversationId, setSelectedConversationId] = useState<
@@ -283,6 +307,9 @@ export function AiAssistantView() {
   const [conversationActionError, setConversationActionError] = useState('');
   const [renaming, setRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState('');
+  const [conversationToDelete, setConversationToDelete] =
+    useState<Conversation | null>(null);
+  const [deleteError, setDeleteError] = useState('');
 
   const conversations = useMemo(
     () =>
@@ -397,6 +424,30 @@ export function AiAssistantView() {
     }
   }
 
+  async function confirmDeleteConversation() {
+    if (!conversationToDelete || deleteConversation.isPending) return;
+    const id = conversationToDelete._id;
+    setDeleteError('');
+    try {
+      await deleteConversation.mutateAsync(id);
+      if (selectedConversation?._id === id) {
+        const nextConversation = conversations.find(
+          (conversation) => conversation._id !== id
+        );
+        setSelectedConversationId(nextConversation?._id ?? null);
+        setIsNewDraft(!nextConversation);
+        setInput('');
+        setPendingPrompt(null);
+        setMessageError('');
+        setRenaming(false);
+      }
+      setMobileOpen(false);
+      setConversationToDelete(null);
+    } catch (error) {
+      setDeleteError(apiError(error));
+    }
+  }
+
   const conversationList = (
     <ConversationList
       conversations={conversations}
@@ -409,254 +460,306 @@ export function AiAssistantView() {
       }
       onSelect={selectConversation}
       onNew={startNewConversation}
+      onDelete={(conversation) => {
+        setDeleteError('');
+        setConversationToDelete(conversation);
+      }}
     />
   );
 
   return (
     <AppShell title="AI Assistant">
-      <div className="mx-auto flex h-[calc(100svh-7.5rem)] min-h-[600px] max-w-[1440px] overflow-hidden rounded-[1.5rem] border border-[#D4DAC8] bg-[#FDFDF8] shadow-sm">
-        <aside className="hidden w-[290px] shrink-0 border-r border-[#D4DAC8] md:block">
-          {conversationList}
-        </aside>
-        <section className="flex min-w-0 flex-1 flex-col">
-          <div className="flex min-h-17 items-center justify-between gap-3 border-b border-[#D4DAC8] px-4 py-2 sm:px-6">
-            <div className="flex min-w-0 items-center gap-3">
-              <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-                <SheetTrigger
-                  render={
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Open conversations"
-                      className="size-9 rounded-full text-[#132A1D] hover:bg-[#E7EBDA] md:hidden"
-                    >
-                      <Menu className="size-4" />
-                    </Button>
-                  }
-                />
-                <SheetContent
-                  side="left"
-                  className="w-[88vw] max-w-[310px] border-r-0 bg-[#F2F4EA] p-0 [&>button]:text-[#132A1D]"
-                >
-                  <SheetHeader className="sr-only">
-                    <SheetTitle>Conversations</SheetTitle>
-                  </SheetHeader>
-                  {conversationList}
-                </SheetContent>
-              </Sheet>
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#132A1D] text-[#FDFDF8]">
-                <Leaf className="size-5" />
-              </span>
-              <div className="min-w-0">
-                {renaming && selectedConversation ? (
-                  <form
-                    onSubmit={renameSelectedConversation}
-                    className="flex items-center gap-1"
-                  >
-                    <Input
-                      value={renameValue}
-                      onChange={(event) =>
-                        setRenameValue(event.currentTarget.value)
-                      }
-                      maxLength={200}
-                      autoFocus
-                      aria-label="Conversation title"
-                      className="h-9 min-w-0 rounded-xl border border-[#D4DAC8] bg-[#FDFDF8] px-3 text-sm font-semibold text-[#132A1D] outline-none focus:border-[#132A1D]"
-                    />
-                    <Button
-                      type="submit"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Save title"
-                      disabled={
-                        updateConversation.isPending || !renameValue.trim()
-                      }
-                      className="size-8 rounded-full"
-                    >
-                      <Check className="size-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Cancel rename"
-                      onClick={() => setRenaming(false)}
-                      className="size-8 rounded-full"
-                    >
-                      <X className="size-4" />
-                    </Button>
-                  </form>
-                ) : (
-                  <h2 className="truncate font-semibold text-[#132A1D]">
-                    {selectedConversation?.title ?? 'New conversation'}
-                  </h2>
-                )}
-                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#68756B]">
-                  <span
-                    className={`size-1.5 rounded-full ${selectedConversation?.status === 'completed' ? 'bg-[#68756B]' : 'bg-[#4F8A5B]'}`}
+      <>
+        <div className="mx-auto flex h-[calc(100svh-7.5rem)] min-h-[600px] max-w-[1440px] overflow-hidden rounded-[1.5rem] border border-[#D4DAC8] bg-[#FDFDF8] shadow-sm">
+          <aside className="hidden w-[290px] shrink-0 border-r border-[#D4DAC8] md:block">
+            {conversationList}
+          </aside>
+          <section className="flex min-w-0 flex-1 flex-col">
+            <div className="flex min-h-17 items-center justify-between gap-3 border-b border-[#D4DAC8] px-4 py-2 sm:px-6">
+              <div className="flex min-w-0 items-center gap-3">
+                <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+                  <SheetTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Open conversations"
+                        className="size-9 rounded-full text-[#132A1D] hover:bg-[#E7EBDA] md:hidden"
+                      >
+                        <Menu className="size-4" />
+                      </Button>
+                    }
                   />
-                  {selectedConversation?.status === 'completed'
-                    ? 'Conversation finished'
-                    : 'AgriSmart assistant'}
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-1">
-              {selectedConversation && (
-                <>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Rename conversation"
-                    onClick={() => {
-                      setRenameValue(selectedConversation.title);
-                      setRenaming(true);
-                    }}
-                    className="size-9 rounded-full text-[#68756B] hover:bg-[#E7EBDA] hover:text-[#132A1D]"
+                  <SheetContent
+                    side="left"
+                    className="w-[88vw] max-w-[310px] border-r-0 bg-[#F2F4EA] p-0 [&>button]:text-[#132A1D]"
                   >
-                    <Pencil className="size-4" />
-                  </Button>
-                  {selectedConversation.status === 'active' && (
+                    <SheetHeader className="sr-only">
+                      <SheetTitle>Conversations</SheetTitle>
+                    </SheetHeader>
+                    {conversationList}
+                  </SheetContent>
+                </Sheet>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#132A1D] text-[#FDFDF8]">
+                  <Leaf className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  {renaming && selectedConversation ? (
+                    <form
+                      onSubmit={renameSelectedConversation}
+                      className="flex items-center gap-1"
+                    >
+                      <Input
+                        value={renameValue}
+                        onChange={(event) =>
+                          setRenameValue(event.currentTarget.value)
+                        }
+                        maxLength={200}
+                        autoFocus
+                        aria-label="Conversation title"
+                        className="h-9 min-w-0 rounded-xl border border-[#D4DAC8] bg-[#FDFDF8] px-3 text-sm font-semibold text-[#132A1D] outline-none focus:border-[#132A1D]"
+                      />
+                      <Button
+                        type="submit"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Save title"
+                        disabled={
+                          updateConversation.isPending || !renameValue.trim()
+                        }
+                        className="size-8 rounded-full"
+                      >
+                        <Check className="size-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Cancel rename"
+                        onClick={() => setRenaming(false)}
+                        className="size-8 rounded-full"
+                      >
+                        <X className="size-4" />
+                      </Button>
+                    </form>
+                  ) : (
+                    <h2 className="truncate font-semibold text-[#132A1D]">
+                      {selectedConversation?.title ?? 'New conversation'}
+                    </h2>
+                  )}
+                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#68756B]">
+                    <span
+                      className={`size-1.5 rounded-full ${selectedConversation?.status === 'completed' ? 'bg-[#68756B]' : 'bg-[#4F8A5B]'}`}
+                    />
+                    {selectedConversation?.status === 'completed'
+                      ? 'Conversation finished'
+                      : 'AgriSmart assistant'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                {selectedConversation && (
+                  <>
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label="Finish conversation"
-                      disabled={updateConversation.isPending}
-                      onClick={() => void finishConversation()}
+                      aria-label="Rename conversation"
+                      onClick={() => {
+                        setRenameValue(selectedConversation.title);
+                        setRenaming(true);
+                      }}
                       className="size-9 rounded-full text-[#68756B] hover:bg-[#E7EBDA] hover:text-[#132A1D]"
                     >
-                      <CheckCircle2 className="size-4" />
+                      <Pencil className="size-4" />
                     </Button>
-                  )}
-                </>
-              )}
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label="Conversation details"
-                className="hidden size-9 rounded-full text-[#68756B] hover:bg-[#E7EBDA] hover:text-[#132A1D] sm:inline-flex"
-              >
-                <MessageCircle className="size-4" />
-              </Button>
-            </div>
-          </div>
-
-          <ConversationPanel className="bg-[#FDFDF8]">
-            {conversationActionError && (
-              <p
-                role="alert"
-                className="mx-auto mt-3 max-w-3xl px-4 text-sm text-[#B42318] sm:px-6"
-              >
-                {conversationActionError}
-              </p>
-            )}
-            {!selectedConversation ? (
-              <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-                <span className="flex size-14 items-center justify-center rounded-full bg-[#E7EBDA] text-[#132A1D]">
-                  <Leaf className="size-6" />
-                </span>
-                <h3 className="mt-5 text-xl font-semibold text-[#132A1D]">
-                  Start a new conversation
-                </h3>
-                <p className="mt-2 max-w-md text-sm leading-6 text-[#68756B]">
-                  Ask about crops, soil, pests, or other farming questions. Your
-                  conversation will be saved when you send the first message.
-                </p>
-                {isSending && (
-                  <p
-                    role="status"
-                    className="mt-4 flex items-center gap-2 text-sm text-[#68756B]"
-                  >
-                    <LoaderCircle className="size-4 animate-spin" /> Starting
-                    conversation…
-                  </p>
+                    {selectedConversation.status === 'active' && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Finish conversation"
+                        disabled={updateConversation.isPending}
+                        onClick={() => void finishConversation()}
+                        className="size-9 rounded-full text-[#68756B] hover:bg-[#E7EBDA] hover:text-[#132A1D]"
+                      >
+                        <CheckCircle2 className="size-4" />
+                      </Button>
+                    )}
+                  </>
                 )}
-                {messageError && (
-                  <p
-                    role="alert"
-                    className="mt-4 rounded-xl bg-[#FDECEA] px-4 py-3 text-sm text-[#B42318]"
-                  >
-                    {messageError}
-                  </p>
-                )}
-              </div>
-            ) : messagesQuery.isError && !messagesQuery.data ? (
-              <div className="m-auto flex flex-col items-center gap-3 p-6 text-center">
-                <p role="alert" className="text-sm text-[#B42318]">
-                  {apiError(messagesQuery.error)}
-                </p>
                 <Button
                   type="button"
-                  variant="outline"
-                  className="rounded-full"
-                  onClick={() => void messagesQuery.refetch()}
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Conversation details"
+                  className="hidden size-9 rounded-full text-[#68756B] hover:bg-[#E7EBDA] hover:text-[#132A1D] sm:inline-flex"
                 >
-                  Try again
+                  <MessageCircle className="size-4" />
                 </Button>
               </div>
-            ) : (
-              <ChatMessages
-                messages={messages}
-                loading={messagesQuery.isPending}
-                sending={isSending}
-                pendingPrompt={pendingPrompt}
-                error={
-                  messageError ||
-                  (messagesQuery.isError ? apiError(messagesQuery.error) : '')
-                }
-              />
-            )}
-            <ConversationScrollButton className="border-[#D4DAC8] bg-[#FDFDF8] text-[#132A1D] hover:bg-[#E7EBDA]" />
-          </ConversationPanel>
+            </div>
 
-          <div className="border-t border-[#D4DAC8] bg-[#FDFDF8] p-3 sm:p-4">
-            <PromptInput
-              onSubmit={submitMessage}
-              className="mx-auto max-w-3xl rounded-[1.25rem] border-[#D4DAC8] bg-[#F2F4EA] shadow-none focus-within:border-[#132A1D] focus-within:ring-4 focus-within:ring-[#132A1D]/10"
-            >
-              <PromptInputTextarea
-                value={input}
-                onChange={(event) => {
-                  setInput(event.currentTarget.value);
-                  setMessageError('');
-                }}
-                maxLength={5000}
-                disabled={
-                  isSending || selectedConversation?.status === 'completed'
-                }
-                placeholder={
-                  selectedConversation?.status === 'completed'
-                    ? 'This conversation is finished. Start a new one to continue.'
-                    : 'Ask about crops, soil, pests, or weather…'
-                }
-                className="min-h-14 text-sm text-[#132A1D] placeholder:text-[#68756B]/70"
-              />
-              <PromptInputFooter className="justify-between px-2 pb-2">
-                <span className="text-[10px] text-[#68756B]">
-                  {input.length}/5000
-                </span>
-                <PromptInputSubmit
-                  status={isSending ? 'submitted' : 'ready'}
-                  disabled={
-                    !input.trim() ||
-                    input.trim().length > 5000 ||
-                    selectedConversation?.status === 'completed'
+            <ConversationPanel className="bg-[#FDFDF8]">
+              {conversationActionError && (
+                <p
+                  role="alert"
+                  className="mx-auto mt-3 max-w-3xl px-4 text-sm text-[#B42318] sm:px-6"
+                >
+                  {conversationActionError}
+                </p>
+              )}
+              {!selectedConversation ? (
+                <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+                  <span className="flex size-14 items-center justify-center rounded-full bg-[#E7EBDA] text-[#132A1D]">
+                    <Leaf className="size-6" />
+                  </span>
+                  <h3 className="mt-5 text-xl font-semibold text-[#132A1D]">
+                    Start a new conversation
+                  </h3>
+                  <p className="mt-2 max-w-md text-sm leading-6 text-[#68756B]">
+                    Ask about crops, soil, pests, or other farming questions.
+                    Your conversation will be saved when you send the first
+                    message.
+                  </p>
+                  {isSending && (
+                    <p
+                      role="status"
+                      className="mt-4 flex items-center gap-2 text-sm text-[#68756B]"
+                    >
+                      <LoaderCircle className="size-4 animate-spin" /> Starting
+                      conversation…
+                    </p>
+                  )}
+                  {messageError && (
+                    <p
+                      role="alert"
+                      className="mt-4 rounded-xl bg-[#FDECEA] px-4 py-3 text-sm text-[#B42318]"
+                    >
+                      {messageError}
+                    </p>
+                  )}
+                </div>
+              ) : messagesQuery.isError && !messagesQuery.data ? (
+                <div className="m-auto flex flex-col items-center gap-3 p-6 text-center">
+                  <p role="alert" className="text-sm text-[#B42318]">
+                    {apiError(messagesQuery.error)}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-full"
+                    onClick={() => void messagesQuery.refetch()}
+                  >
+                    Try again
+                  </Button>
+                </div>
+              ) : (
+                <ChatMessages
+                  messages={messages}
+                  loading={messagesQuery.isPending}
+                  sending={isSending}
+                  pendingPrompt={pendingPrompt}
+                  error={
+                    messageError ||
+                    (messagesQuery.isError ? apiError(messagesQuery.error) : '')
                   }
-                  className="size-9 rounded-full bg-[#132A1D] text-[#FDFDF8] hover:bg-[#1F3527]"
                 />
-              </PromptInputFooter>
-            </PromptInput>
-            <p className="mt-2 text-center text-[10px] text-[#68756B]">
-              AI guidance can be incomplete. Check important farming decisions
-              with a trusted local source.
-            </p>
-          </div>
-        </section>
-      </div>
+              )}
+              <ConversationScrollButton className="border-[#D4DAC8] bg-[#FDFDF8] text-[#132A1D] hover:bg-[#E7EBDA]" />
+            </ConversationPanel>
+
+            <div className="border-t border-[#D4DAC8] bg-[#FDFDF8] p-3 sm:p-4">
+              <PromptInput
+                onSubmit={submitMessage}
+                className="mx-auto max-w-3xl rounded-[1.25rem] border-[#D4DAC8] bg-[#F2F4EA] shadow-none focus-within:border-[#132A1D] focus-within:ring-4 focus-within:ring-[#132A1D]/10"
+              >
+                <PromptInputTextarea
+                  value={input}
+                  onChange={(event) => {
+                    setInput(event.currentTarget.value);
+                    setMessageError('');
+                  }}
+                  maxLength={5000}
+                  disabled={
+                    isSending || selectedConversation?.status === 'completed'
+                  }
+                  placeholder={
+                    selectedConversation?.status === 'completed'
+                      ? 'This conversation is finished. Start a new one to continue.'
+                      : 'Ask about crops, soil, pests, or weather…'
+                  }
+                  className="min-h-14 text-sm text-[#132A1D] placeholder:text-[#68756B]/70"
+                />
+                <PromptInputFooter className="justify-between px-2 pb-2">
+                  <span className="text-[10px] text-[#68756B]">
+                    {input.length}/5000
+                  </span>
+                  <PromptInputSubmit
+                    status={isSending ? 'submitted' : 'ready'}
+                    disabled={
+                      !input.trim() ||
+                      input.trim().length > 5000 ||
+                      selectedConversation?.status === 'completed'
+                    }
+                    className="size-9 rounded-full bg-[#132A1D] text-[#FDFDF8] hover:bg-[#1F3527]"
+                  />
+                </PromptInputFooter>
+              </PromptInput>
+              <p className="mt-2 text-center text-[10px] text-[#68756B]">
+                AI guidance can be incomplete. Check important farming decisions
+                with a trusted local source.
+              </p>
+            </div>
+          </section>
+        </div>
+        <Dialog
+          open={conversationToDelete !== null}
+          onOpenChange={(open) => {
+            if (!open && !deleteConversation.isPending) {
+              setConversationToDelete(null);
+              setDeleteError('');
+            }
+          }}
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Delete conversation?</DialogTitle>
+              <DialogDescription>
+                “{conversationToDelete?.title}” and all of its messages will be
+                permanently deleted.
+              </DialogDescription>
+            </DialogHeader>
+            {deleteError && (
+              <p role="alert" className="text-sm text-[#B42318]">
+                {deleteError}
+              </p>
+            )}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={deleteConversation.isPending}
+                onClick={() => setConversationToDelete(null)}
+                className="rounded-full"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                disabled={deleteConversation.isPending}
+                onClick={() => void confirmDeleteConversation()}
+                className="rounded-full bg-[#B42318] text-white hover:bg-[#912018]"
+              >
+                {deleteConversation.isPending
+                  ? 'Deleting…'
+                  : 'Delete conversation'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </>
     </AppShell>
   );
 }

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/shared/api/query-keys';
 import {
   createConversation,
+  deleteConversation,
   getConversationMessages,
   getConversations,
   sendConversationMessage,
@@ -61,6 +62,25 @@ export function useUpdateConversation() {
         }),
         queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all }),
       ]);
+    },
+  });
+}
+
+export function useDeleteConversation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteConversation(id),
+    onSuccess: async (_result, id) => {
+      queryClient.setQueryData<Conversation[]>(
+        queryKeys.conversations.list(),
+        (current) => current?.filter((conversation) => conversation._id !== id)
+      );
+      queryClient.removeQueries({
+        queryKey: queryKeys.conversations.detail(id),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.dashboard.all,
+      });
     },
   });
 }
