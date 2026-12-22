@@ -1,4 +1,4 @@
-import { ArrowRight, Eye, EyeOff, Leaf, LoaderCircle } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,7 +25,13 @@ export function AuthShell({ children }: { children: ReactNode }) {
             aria-label="AgriSmart home"
             className="flex w-fit items-center gap-2 text-xl font-semibold text-[#FDFDF8]"
           >
-            <Leaf className="size-6" strokeWidth={2.2} />
+            <Image
+              src="/assets/agrismart_logo.png"
+              alt=""
+              width={36}
+              height={36}
+              className="size-9 rounded-full object-cover"
+            />
             AgriSmart
           </Link>
           <div className="max-w-md pb-2 text-[#FDFDF8]">
@@ -51,7 +57,13 @@ export function AuthShell({ children }: { children: ReactNode }) {
             aria-label="AgriSmart home"
             className="mx-auto mb-10 flex w-fit items-center gap-2 text-xl font-semibold text-[#132A1D] md:hidden"
           >
-            <Leaf className="size-6" strokeWidth={2.2} />
+            <Image
+              src="/assets/agrismart_logo.png"
+              alt=""
+              width={36}
+              height={36}
+              className="size-9 rounded-full object-cover"
+            />
             AgriSmart
           </Link>
           {children}

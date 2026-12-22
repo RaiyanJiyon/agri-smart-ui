@@ -2,6 +2,30 @@
 
 import { create } from 'zustand';
 
+const ACCESS_TOKEN_STORAGE_KEY = 'agri-smart-access-token';
+
+export function readStoredAccessToken() {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.sessionStorage.getItem(ACCESS_TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredAccessToken(accessToken: string | null) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (accessToken) {
+      window.sessionStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, accessToken);
+    } else {
+      window.sessionStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
+    }
+  } catch {
+    // The in-memory session remains usable if browser storage is unavailable.
+  }
+}
+
 interface AuthState {
   accessToken: string | null;
   identity: {
@@ -43,6 +67,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   identity: null,
   setAccessToken: (accessToken) =>
     set((state) => {
+      writeStoredAccessToken(accessToken);
       const identity = readIdentity(accessToken);
       return {
         accessToken,
@@ -56,5 +81,8 @@ export const useAuthStore = create<AuthState>((set) => ({
     set((state) =>
       state.identity ? { identity: { ...state.identity, name } } : state
     ),
-  clearAccessToken: () => set({ accessToken: null, identity: null }),
+  clearAccessToken: () => {
+    writeStoredAccessToken(null);
+    set({ accessToken: null, identity: null });
+  },
 }));

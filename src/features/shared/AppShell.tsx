@@ -4,7 +4,6 @@ import {
   Bot,
   ChevronDown,
   LayoutDashboard,
-  Leaf,
   LogOut,
   Map,
   Microscope,
@@ -17,6 +16,7 @@ import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/features/auth/store';
@@ -71,8 +71,14 @@ function Brand() {
       aria-label="AgriSmart home"
       className="flex h-14 items-center gap-2 overflow-hidden px-3 text-[#FDFDF8]"
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#FDFDF8] text-[#132A1D]">
-        <Leaf className="size-5" strokeWidth={2.3} />
+      <span className="flex size-9 shrink-0 items-center justify-center">
+        <Image
+          src="/assets/agrismart_logo.png"
+          alt=""
+          width={36}
+          height={36}
+          className="size-9 shrink-0 rounded-full object-cover"
+        />
       </span>
       {(state === 'expanded' || isMobile) && (
         <span className="text-xl font-semibold">AgriSmart</span>

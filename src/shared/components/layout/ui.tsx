@@ -1,5 +1,6 @@
 import { ArrowRight, Leaf } from 'lucide-react';
 import type { ReactNode } from 'react';
+import Image from 'next/image';
 
 export function Eyebrow({
   children,
@@ -61,7 +62,13 @@ export function Logo({ light = false }: { light?: boolean }) {
       }`}
       style={{ fontFamily: 'var(--font-display)' }}
     >
-      <Leaf className="size-6" strokeWidth={2.2} />
+      <Image
+        src="/assets/agrismart_logo.png"
+        alt=""
+        width={32}
+        height={32}
+        className="size-8 rounded-full object-cover"
+      />
       AgriSmart
     </span>
   );

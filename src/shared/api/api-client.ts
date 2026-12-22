@@ -1,7 +1,7 @@
 'use client';
 
 import { clientEnv } from '../../config/env';
-import { useAuthStore } from '../../features/auth/store';
+import { readStoredAccessToken, useAuthStore } from '../../features/auth/store';
 import { ApiError } from './api-error';
 import type { ApiErrorSource } from './types';
 
@@ -160,9 +160,15 @@ export async function apiRequest<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const accessTokenAtRequest = authenticated
+  let accessTokenAtRequest = authenticated
     ? useAuthStore.getState().accessToken
     : null;
+  if (authenticated && !accessTokenAtRequest) {
+    accessTokenAtRequest = readStoredAccessToken();
+    if (accessTokenAtRequest) {
+      useAuthStore.getState().setAccessToken(accessTokenAtRequest);
+    }
+  }
 
   if (accessTokenAtRequest) {
     headers.set('Authorization', `Bearer ${accessTokenAtRequest}`);
