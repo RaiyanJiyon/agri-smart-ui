@@ -71,7 +71,7 @@ function Brand() {
     <Link
       href="/"
       aria-label="AgriSmart home"
-      className="ui-dim ui-focus flex h-14 items-center gap-2 overflow-hidden rounded-control px-3 text-agri-surface"
+      className={`ui-dim ui-focus flex h-14 items-center gap-2 overflow-hidden rounded-control text-agri-surface ${state === 'collapsed' && !isMobile ? 'justify-center px-0' : 'px-3'}`}
     >
       <span className="flex size-9 shrink-0 items-center justify-center">
         <Image
@@ -185,7 +185,7 @@ function AppSidebar() {
         <Link
           href="/profile"
           aria-label={`Open profile for ${accountName}`}
-          className="ui-focus flex min-w-0 items-center gap-3 rounded-control border border-agri-surface/15 bg-agri-surface/5 p-2.5 transition-colors hover:bg-agri-surface/10"
+          className={`ui-focus flex min-w-0 items-center gap-3 rounded-control border border-agri-surface/15 bg-agri-surface/5 transition-colors hover:bg-agri-surface/10 ${state === 'collapsed' && !isMobile ? 'justify-center border-0 p-0' : 'p-2.5'}`}
         >
           <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-agri-field text-sm font-semibold text-agri-forest">
             {profile?.avatar ? (
