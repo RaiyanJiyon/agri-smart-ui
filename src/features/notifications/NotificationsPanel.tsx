@@ -75,7 +75,7 @@ export function NotificationsPanel() {
                 ? `Notifications, ${unreadCount} unread`
                 : 'Notifications'
             }
-            className="relative size-10 rounded-full text-[#1F3527] hover:bg-[#E7EBDA] hover:text-[#132A1D]"
+            className="ui-focus relative size-10 rounded-full text-[#1F3527] hover:bg-[#E7EBDA] hover:text-[#132A1D]"
           >
             <Bell className="size-5" />
             {unreadCount > 0 && (
@@ -124,6 +124,14 @@ export function NotificationsPanel() {
         )}
 
         <div className="flex-1 overflow-y-auto p-4">
+          {notificationsQuery.isError && notificationsQuery.data && (
+            <p
+              role="status"
+              className="mb-3 rounded-xl bg-[#F8F2E5] px-3 py-2 text-sm text-[#76521A]"
+            >
+              Couldn’t refresh notifications. Showing saved items.
+            </p>
+          )}
           {notificationsQuery.isPending ? (
             <div
               className="space-y-3"

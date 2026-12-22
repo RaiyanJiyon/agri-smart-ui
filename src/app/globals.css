@@ -7,6 +7,27 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-agri-canvas: var(--agri-canvas);
+  --color-agri-surface: var(--agri-surface);
+  --color-agri-forest: var(--agri-forest);
+  --color-agri-forest-hover: var(--agri-forest-hover);
+  --color-agri-field: var(--agri-field);
+  --color-agri-text: var(--agri-text);
+  --color-agri-text-muted: var(--agri-text-muted);
+  --color-agri-border: var(--agri-border);
+  --color-agri-focus: var(--agri-focus);
+  --color-agri-success-bg: var(--agri-success-bg);
+  --color-agri-success-text: var(--agri-success-text);
+  --color-agri-pending-bg: var(--agri-pending-bg);
+  --color-agri-pending-text: var(--agri-pending-text);
+  --color-agri-error-bg: var(--agri-error-bg);
+  --color-agri-error-text: var(--agri-error-text);
+  --radius-control: var(--agri-radius-control);
+  --radius-row: var(--agri-radius-row);
+  --radius-panel: var(--agri-radius-panel);
+  --radius-pill: var(--agri-radius-pill);
+  --text-label: 13px;
+  --text-label--line-height: 18px;
   --font-sans: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
@@ -49,6 +70,41 @@
 }
 
 :root {
+  --agri-canvas: #f5f7f1;
+  --agri-surface: #fdfdf8;
+  --agri-forest: #132a1d;
+  --agri-forest-hover: #1f3527;
+  --agri-field: #e7ebda;
+  --agri-text: #132a1d;
+  --agri-text-muted: #68756b;
+  --agri-border: #d4dac8;
+  --agri-focus: #21633a;
+  --agri-success-bg: #e2f2e8;
+  --agri-success-text: #21633a;
+  --agri-pending-bg: #fff1d6;
+  --agri-pending-text: #8a5a16;
+  --agri-error-bg: #fdecea;
+  --agri-error-text: #b42318;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --agri-radius-control: 8px;
+  --agri-radius-row: 12px;
+  --agri-radius-panel: 16px;
+  --agri-radius-pill: 9999px;
+  --motion-press-down: 80ms;
+  --motion-press-release: 180ms;
+  --motion-micro: 120ms;
+  --motion-small: 180ms;
+  --motion-medium: 260ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -81,6 +137,109 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+}
+
+@layer components {
+  .ui-focus:focus-visible {
+    outline: 2px solid var(--agri-focus);
+    outline-offset: 3px;
+  }
+
+  .ui-press {
+    position: relative;
+    isolation: isolate;
+    transition:
+      transform var(--motion-press-release) cubic-bezier(0.34, 1.56, 0.64, 1),
+      filter var(--motion-micro) var(--ease-standard),
+      outline-color var(--motion-micro) var(--ease-standard);
+  }
+
+  .ui-press::before {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at var(--ui-px, 50%) var(--ui-py, 50%),
+      rgb(255 255 255 / 0.2),
+      transparent 72%
+    );
+    content: '';
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-small) var(--ease-standard);
+  }
+
+  .ui-press > *,
+  .ui-dim > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .ui-press[data-pressed] {
+    transform: scale(var(--ui-press-scale, 0.985));
+    filter: brightness(1.08);
+    transition-duration:
+      var(--motion-press-down), var(--motion-press-down), var(--motion-micro);
+  }
+
+  .ui-press[data-pressed]::before {
+    opacity: 1;
+    transition-duration: 60ms;
+  }
+
+  .ui-dim {
+    transition:
+      opacity var(--motion-micro) var(--ease-standard),
+      color var(--motion-micro) var(--ease-standard);
+  }
+
+  .ui-dim[data-pressed] {
+    opacity: 0.68;
+  }
+
+  .agri-skeleton {
+    background: linear-gradient(
+      100deg,
+      var(--agri-field) 30%,
+      #f0f2e9 50%,
+      var(--agri-field) 70%
+    );
+    background-size: 200% 100%;
+    animation: agri-skeleton-shimmer 1.5s ease-in-out infinite;
+  }
+}
+
+.app-shell .ui-focus:focus-visible {
+  outline: 2px solid var(--agri-focus);
+  outline-offset: 3px;
+}
+
+@keyframes agri-skeleton-shimmer {
+  to {
+    background-position-x: -200%;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ui-dim:hover {
+    opacity: 0.82;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .ui-press[data-pressed] {
+    transform: none;
+  }
 }
 
 .dark {

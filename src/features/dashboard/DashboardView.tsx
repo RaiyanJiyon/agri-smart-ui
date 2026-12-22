@@ -1,20 +1,11 @@
 'use client';
 
-import {
-  ArrowUpRight,
-  Bot,
-  CalendarDays,
-  Microscope,
-  Sprout,
-  Tractor,
-} from 'lucide-react';
+import { ArrowUpRight, Bot, Microscope, Sprout, Tractor } from 'lucide-react';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
-import { AppShell } from '@/features/shared/AppShell';
-import { cardClass } from '@/features/shared/shared';
-import { Button } from '@/components/ui/button';
 import { ApiError } from '@/shared/api/api-error';
 import { useAuthStore } from '@/features/auth/store';
+import { AppShell } from '@/features/shared/AppShell';
+import { Button } from '@/components/ui/button';
 import { useDashboardSummary } from './queries';
 import type { DashboardSummary } from './types';
 
@@ -22,17 +13,17 @@ type ActivityStatus =
   'Pending' | 'Processing' | 'Completed' | 'Failed' | 'Active';
 
 const statusClasses: Record<ActivityStatus, string> = {
-  Pending: 'bg-[#FFF1D6] text-[#8A5A16]',
-  Processing: 'bg-[#FFF1D6] text-[#8A5A16]',
-  Completed: 'bg-[#E2F2E8] text-[#21633A]',
-  Failed: 'bg-[#FDECEA] text-[#B42318]',
-  Active: 'bg-[#E7EBDA] text-[#1F3527]',
+  Pending: 'bg-agri-pending-bg text-agri-pending-text',
+  Processing: 'bg-agri-pending-bg text-agri-pending-text',
+  Completed: 'bg-agri-success-bg text-agri-success-text',
+  Failed: 'bg-agri-error-bg text-agri-error-text',
+  Active: 'bg-agri-field text-agri-text',
 };
 
 function StatusLabel({ status }: { status: ActivityStatus }) {
   return (
     <span
-      className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusClasses[status]}`}
+      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses[status]}`}
     >
       {status}
     </span>
@@ -44,7 +35,11 @@ function activityStatus(status: string): ActivityStatus {
 }
 
 function formatDate(value: string) {
-  return new Date(value).toISOString().slice(0, 10);
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date(value));
 }
 
 function getActivities(summary: DashboardSummary) {
@@ -82,16 +77,33 @@ function getActivities(summary: DashboardSummary) {
 function DashboardLoading() {
   return (
     <div
-      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      className="space-y-6"
       role="status"
       aria-label="Loading dashboard"
+      aria-busy="true"
     >
-      {[0, 1, 2, 3].map((item) => (
-        <div
-          key={item}
-          className={`${cardClass} h-36 animate-pulse bg-[#F2F4EA]`}
-        />
-      ))}
+      <div
+        className="h-8 w-56 rounded-control agri-skeleton"
+        aria-hidden="true"
+      />
+      <div
+        className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 xl:grid-cols-4"
+        aria-hidden="true"
+      >
+        {[0, 1, 2, 3].map((item) => (
+          <div
+            key={item}
+            className="h-32 rounded-panel border border-agri-border agri-skeleton"
+          />
+        ))}
+      </div>
+      <div
+        className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.8fr)]"
+        aria-hidden="true"
+      >
+        <div className="h-64 rounded-panel border border-agri-border agri-skeleton" />
+        <div className="h-48 rounded-panel border border-agri-border agri-skeleton" />
+      </div>
     </div>
   );
 }
@@ -99,30 +111,28 @@ function DashboardLoading() {
 export function DashboardView() {
   const dashboard = useDashboardSummary();
   const identity = useAuthStore((state) => state.identity);
+  const firstName = dashboard.data?.profile?.firstName || identity?.name;
 
   return (
     <AppShell title="Dashboard">
-      <div className="mx-auto max-w-[1440px]">
-        <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-sm font-medium text-[#68756B]">Farm overview</p>
-            <h2 className="mt-1 text-2xl font-semibold text-[#132A1D] sm:text-3xl">
-              Welcome back,{' '}
-              {dashboard.data?.profile?.firstName || identity?.name || 'farmer'}{' '}
-              <span aria-hidden="true">👋</span>
-            </h2>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-[#68756B]">
-            <CalendarDays className="size-4 text-[#132A1D]" /> Your farm
-            activity
-          </div>
-        </div>
-
+      <div
+        data-dashboard-layout
+        className="mx-auto max-w-[1440px] space-y-6 sm:space-y-8"
+      >
         {dashboard.isPending ? (
           <DashboardLoading />
         ) : dashboard.isError && !dashboard.data ? (
-          <div className={`${cardClass} p-6`}>
-            <p role="alert" className="text-sm text-[#B42318]">
+          <section
+            className="rounded-panel border border-agri-border bg-agri-surface p-5 sm:p-6"
+            aria-labelledby="dashboard-error-title"
+          >
+            <h2
+              id="dashboard-error-title"
+              className="text-lg font-semibold text-agri-text"
+            >
+              Dashboard unavailable
+            </h2>
+            <p role="alert" className="mt-2 text-sm text-agri-error-text">
               {dashboard.error instanceof ApiError
                 ? dashboard.error.message
                 : 'Unable to load your dashboard.'}
@@ -130,20 +140,28 @@ export function DashboardView() {
             <Button
               type="button"
               variant="outline"
-              className="mt-4 rounded-full"
+              className="ui-press ui-focus mt-4 h-10 rounded-control border-agri-border text-agri-text hover:bg-agri-field"
               onClick={() => void dashboard.refetch()}
             >
-              Try again
+              <span>Try again</span>
             </Button>
-          </div>
+          </section>
         ) : (
           <>
             {dashboard.isError && (
-              <p role="status" className="mb-4 text-sm text-[#8A5A16]">
+              <p
+                role="status"
+                className="rounded-row border border-agri-pending-text/20 bg-agri-pending-bg px-4 py-3 text-sm text-agri-pending-text"
+              >
                 Couldn’t refresh your dashboard. Showing the last saved data.
               </p>
             )}
-            <DashboardData summary={dashboard.data} />
+            <DashboardData
+              summary={dashboard.data}
+              greeting={
+                firstName ? `Welcome back, ${firstName}` : 'Farm overview'
+              }
+            />
           </>
         )}
       </div>
@@ -151,26 +169,32 @@ export function DashboardView() {
   );
 }
 
-function DashboardData({ summary }: { summary: DashboardSummary }) {
+function DashboardData({
+  summary,
+  greeting,
+}: {
+  summary: DashboardSummary;
+  greeting: string;
+}) {
   const farmUnits = new Set(summary.farms.map((farm) => farm.areaUnit));
   const farmAreaNote =
     farmUnits.size === 1 && summary.farms.length > 0
       ? `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(summary.farms.reduce((total, farm) => total + farm.area, 0))} ${summary.farms[0]?.areaUnit} tracked`
-      : summary.farms.length > 0
+      : summary.farms.length > 1
         ? `${summary.farms.length} farm records`
-        : 'Add your first farm';
+        : null;
   const stats = [
     {
       label: 'Recent recommendations',
       value: summary.recentRecommendations.length,
       icon: Sprout,
-      note: 'Latest records',
+      note: null,
     },
     {
       label: 'Recent disease reports',
       value: summary.recentDiseaseReports.length,
       icon: Microscope,
-      note: 'Latest records',
+      note: null,
     },
     {
       label: 'Farms',
@@ -182,110 +206,133 @@ function DashboardData({ summary }: { summary: DashboardSummary }) {
       label: 'Recent conversations',
       value: summary.recentConversations.length,
       icon: Bot,
-      note: 'Latest records',
+      note: null,
     },
   ];
   const activities = getActivities(summary);
-  const fullName = [summary.profile?.firstName, summary.profile?.lastName]
-    .filter(Boolean)
-    .join(' ');
 
   return (
     <>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <h2 className="text-2xl font-semibold leading-8 tracking-[-0.02em] text-agri-text">
+          {greeting}
+        </h2>
+        <Link
+          href="/crop-recommendation"
+          className="ui-press ui-focus inline-flex min-h-11 items-center justify-center gap-3 rounded-control bg-agri-forest px-4 py-2 text-sm font-semibold text-agri-surface hover:bg-agri-forest-hover max-[280px]:gap-2 max-[280px]:px-2 lg:min-w-60"
+        >
+          <Sprout className="size-5 shrink-0" aria-hidden="true" />
+          <span className="max-[280px]:min-w-0 max-[280px]:flex-1 max-[280px]:text-center">
+            Get a crop recommendation
+          </span>
+          <ArrowUpRight
+            className="size-4 shrink-0 max-[280px]:hidden"
+            aria-hidden="true"
+          />
+        </Link>
+      </div>
+
       <section
-        className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 xl:grid-cols-4"
         aria-label="Farm statistics"
       >
         {stats.map((stat) => (
-          <article key={stat.label} className={`${cardClass} p-5 shadow-sm`}>
-            <div className="flex items-start justify-between gap-3">
-              <span className="flex size-11 items-center justify-center rounded-2xl bg-[#E7EBDA] text-[#132A1D]">
-                <stat.icon className="size-5" />
-              </span>
-              <span className="text-right text-xs font-medium text-[#68756B]">
-                {stat.note}
+          <article
+            key={stat.label}
+            className="flex min-h-32 flex-col justify-between gap-5 rounded-panel border border-agri-border bg-agri-surface p-4 sm:p-5"
+          >
+            <div className="flex items-center gap-2.5 text-agri-text-muted">
+              <stat.icon
+                className="size-4 shrink-0 text-agri-forest"
+                aria-hidden="true"
+              />
+              <span className="text-label leading-5 font-medium">
+                {stat.label}
               </span>
             </div>
-            <p className="mt-6 text-3xl font-semibold text-[#132A1D]">
-              {stat.value}
-            </p>
-            <p className="mt-1 text-sm text-[#68756B]">{stat.label}</p>
+            <div className="flex items-end justify-between gap-3">
+              <p className="text-[30px] leading-9 font-semibold tabular-nums text-agri-text">
+                {stat.value}
+              </p>
+              {stat.note && (
+                <p className="pb-1 text-right text-xs leading-4 text-agri-text-muted">
+                  {stat.note}
+                </p>
+              )}
+            </div>
           </article>
         ))}
       </section>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,0.8fr)]">
-        <section className={`${cardClass} overflow-hidden`}>
-          <div className="flex items-center justify-between border-b border-[#D4DAC8] px-5 py-5 sm:px-6">
-            <div>
-              <h3 className="font-semibold text-[#132A1D]">Recent activity</h3>
-              <p className="mt-1 text-xs text-[#68756B]">
-                Latest updates across your account
-              </p>
-            </div>
-            <Link
-              href="/farms"
-              className="rounded-full px-3 py-2 text-xs font-semibold text-[#1F3527] hover:bg-[#E7EBDA]"
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,0.8fr)]">
+        <section
+          className="overflow-hidden rounded-panel border border-agri-border bg-agri-surface"
+          aria-labelledby="recent-activity-heading"
+        >
+          <div className="flex min-h-16 items-center border-b border-agri-border px-4 sm:px-5">
+            <h3
+              id="recent-activity-heading"
+              className="text-lg font-semibold text-agri-text"
             >
-              View farms
-            </Link>
+              Recent activity
+            </h3>
           </div>
           {activities.length === 0 ? (
-            <div className="px-5 py-10 text-center sm:px-6">
-              <p className="text-sm font-medium text-[#1F3527]">
-                Your activity will appear here
+            <div className="flex min-h-32 flex-col items-start justify-center gap-2 px-4 py-6 sm:px-5">
+              <p className="text-sm font-medium text-agri-text">
+                No activity yet
               </p>
-              <p className="mt-1 text-xs text-[#68756B]">
-                Add a farm or try one of the tools to get started.
-              </p>
+              <Link
+                href="/farms"
+                className="ui-dim ui-focus inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-agri-forest underline decoration-agri-border underline-offset-4 hover:decoration-agri-forest"
+              >
+                <span>Add your first farm</span>
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </Link>
             </div>
           ) : (
-            <div className="divide-y divide-[#D4DAC8]">
+            <ul className="divide-y divide-agri-border">
               {activities.map((activity) => (
-                <div
+                <li
                   key={activity.id}
-                  className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                  className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#1F3527]">
+                    <p className="break-words text-sm font-medium leading-5 text-agri-text">
                       {activity.text}
                     </p>
-                    <p className="mt-1 text-xs text-[#68756B]">
+                    <time
+                      className="mt-1 block text-xs leading-4 text-agri-text-muted"
+                      dateTime={activity.timestamp}
+                    >
                       {formatDate(activity.timestamp)}
-                    </p>
+                    </time>
                   </div>
                   <StatusLabel status={activity.status} />
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </section>
 
-        <section>
-          <h3 className="mb-3 font-semibold text-[#132A1D]">Quick actions</h3>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
-            <QuickAction
-              href="/crop-recommendation"
-              title="Get a crop recommendation"
-              copy="Match your soil and climate data with suitable crops."
-              icon={<Sprout className="size-5" />}
-              dark
-            />
+        <section aria-labelledby="quick-actions-heading">
+          <h3
+            id="quick-actions-heading"
+            className="mb-2 text-lg font-semibold text-agri-text"
+          >
+            Quick actions
+          </h3>
+          <div className="divide-y divide-agri-border">
             <QuickAction
               href="/disease-detection"
               title="Check plant health"
               copy="Review a crop image for signs of disease."
-              icon={<Microscope className="size-5" />}
+              icon={<Microscope className="size-5" aria-hidden="true" />}
             />
             <QuickAction
               href="/farms"
               title="Manage your farms"
-              copy={
-                fullName
-                  ? `Keep ${fullName}’s farm details up to date.`
-                  : 'Add and update your farm locations and areas.'
-              }
-              icon={<Tractor className="size-5" />}
+              icon={<Tractor className="size-5" aria-hidden="true" />}
             />
           </div>
         </section>
@@ -299,33 +346,30 @@ function QuickAction({
   title,
   copy,
   icon,
-  dark = false,
 }: {
   href: string;
   title: string;
-  copy: string;
-  icon: ReactNode;
-  dark?: boolean;
+  copy?: string;
+  icon: React.ReactNode;
 }) {
   return (
     <Link
       href={href}
-      className={`group rounded-[1.5rem] p-5 shadow-sm transition-transform hover:-translate-y-0.5 ${dark ? 'bg-[#132A1D] text-[#FDFDF8]' : `${cardClass} text-[#132A1D]`}`}
+      className="ui-dim ui-focus flex min-h-16 items-center gap-3 rounded-row px-3 py-3 text-agri-text hover:bg-agri-field/70"
     >
-      <div className="flex items-start justify-between">
-        <span
-          className={`flex size-11 items-center justify-center rounded-2xl ${dark ? 'bg-[#FDFDF8]/10' : 'bg-[#E7EBDA]'}`}
-        >
-          {icon}
-        </span>
-        <ArrowUpRight className="size-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-      </div>
-      <h4 className="mt-6 font-semibold">{title}</h4>
-      <p
-        className={`mt-2 text-sm leading-relaxed ${dark ? 'text-[#FDFDF8]/65' : 'text-[#68756B]'}`}
-      >
-        {copy}
-      </p>
+      <span className="shrink-0 text-agri-forest">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold leading-5">{title}</span>
+        {copy && (
+          <span className="mt-1 block text-xs leading-4 text-agri-text-muted">
+            {copy}
+          </span>
+        )}
+      </span>
+      <ArrowUpRight
+        className="size-4 shrink-0 text-agri-text-muted"
+        aria-hidden="true"
+      />
     </Link>
   );
 }

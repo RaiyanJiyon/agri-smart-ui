@@ -34,7 +34,6 @@ import {
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
@@ -69,7 +68,7 @@ function Brand() {
     <Link
       href="/"
       aria-label="AgriSmart home"
-      className="flex h-14 items-center gap-2 overflow-hidden px-3 text-[#FDFDF8]"
+      className="ui-dim ui-focus flex h-14 items-center gap-2 overflow-hidden rounded-control px-3 text-agri-surface"
     >
       <span className="flex size-9 shrink-0 items-center justify-center">
         <Image
@@ -81,7 +80,9 @@ function Brand() {
         />
       </span>
       {(state === 'expanded' || isMobile) && (
-        <span className="text-xl font-semibold">AgriSmart</span>
+        <span className="text-xl font-semibold tracking-[-0.02em]">
+          AgriSmart
+        </span>
       )}
     </Link>
   );
@@ -95,24 +96,28 @@ function AppSidebar() {
       collapsible="icon"
       style={
         {
-          '--sidebar': '#132A1D',
-          '--sidebar-foreground': '#FDFDF8',
-          '--sidebar-primary': '#FDFDF8',
-          '--sidebar-primary-foreground': '#132A1D',
-          '--sidebar-accent': 'rgba(253, 253, 248, 0.1)',
-          '--sidebar-accent-foreground': '#FDFDF8',
-          '--sidebar-border': 'rgba(253, 253, 248, 0.1)',
+          '--sidebar': 'var(--agri-forest)',
+          '--sidebar-foreground': 'var(--agri-surface)',
+          '--sidebar-primary': 'var(--agri-surface)',
+          '--sidebar-primary-foreground': 'var(--agri-forest)',
+          '--sidebar-accent': 'rgb(253 253 248 / 0.1)',
+          '--sidebar-accent-foreground': 'var(--agri-surface)',
+          '--sidebar-border': 'rgb(253 253 248 / 0.12)',
         } as React.CSSProperties
       }
-      className="border-r-0 bg-[#132A1D] text-[#FDFDF8] [&_[data-sidebar=sidebar]]:!bg-[#132A1D] [&_[data-sidebar=sidebar]]:!text-[#FDFDF8]"
+      className="border-r-0 bg-agri-forest text-agri-surface [&_[data-sidebar=sidebar]]:!bg-agri-forest [&_[data-sidebar=sidebar]]:!text-agri-surface"
     >
       <SidebarHeader className="p-3">
         <Brand />
       </SidebarHeader>
-      <SidebarContent className="px-3 py-4">
+      <SidebarContent
+        role="navigation"
+        aria-label="Primary navigation"
+        className="px-3 py-5"
+      >
         <SidebarGroup className="p-0">
           <SidebarGroupContent>
-            <SidebarMenu className="gap-2">
+            <SidebarMenu className="gap-1">
               {mainItems.map((item) => {
                 const active = pathname === item.to;
                 return (
@@ -121,9 +126,9 @@ function AppSidebar() {
                       render={<Link href={item.to} />}
                       isActive={active}
                       tooltip={item.title}
-                      className={`h-11 rounded-full px-3 text-sm transition-colors ${active ? 'bg-[#FDFDF8] text-[#132A1D] hover:bg-[#FDFDF8] hover:text-[#132A1D]' : 'text-[#FDFDF8]/72 hover:bg-[#FDFDF8]/10 hover:text-[#FDFDF8]'}`}
+                      className={`ui-dim ui-focus h-11 rounded-control px-3 text-sm ${active ? 'bg-agri-field font-semibold text-agri-forest hover:bg-agri-field hover:text-agri-forest' : 'text-agri-surface/78 hover:bg-agri-surface/10 hover:text-agri-surface'}`}
                     >
-                      <item.icon className="size-4.5" />
+                      <item.icon className="size-5" />
                       <span>{item.title}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -133,19 +138,19 @@ function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup className="mt-6 p-0">
-          <p className="mb-2 px-3 text-[11px] font-semibold uppercase text-[#FDFDF8]/40 group-data-[collapsible=icon]:hidden">
+          <p className="mb-2 px-3 text-xs font-medium text-agri-surface/55 group-data-[collapsible=icon]:hidden">
             Workspace
           </p>
           <SidebarGroupContent>
-            <SidebarMenu className="gap-2">
+            <SidebarMenu className="gap-1">
               <SidebarMenuItem>
                 <SidebarMenuButton
                   render={<Link href="/profile" />}
                   isActive={pathname === '/profile'}
                   tooltip="Profile"
-                  className={`h-11 rounded-full px-3 text-sm transition-colors ${pathname === '/profile' ? 'bg-[#FDFDF8] text-[#132A1D] hover:bg-[#FDFDF8] hover:text-[#132A1D]' : 'text-[#FDFDF8]/72 hover:bg-[#FDFDF8]/10 hover:text-[#FDFDF8]'}`}
+                  className={`ui-dim ui-focus h-11 rounded-control px-3 text-sm ${pathname === '/profile' ? 'bg-agri-field font-semibold text-agri-forest hover:bg-agri-field hover:text-agri-forest' : 'text-agri-surface/78 hover:bg-agri-surface/10 hover:text-agri-surface'}`}
                 >
-                  <UserRound className="size-4.5" />
+                  <UserRound className="size-5" />
                   <span>Profile</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -154,9 +159,9 @@ function AppSidebar() {
                   render={<Link href="/farms" />}
                   isActive={pathname === '/farms'}
                   tooltip="Farms"
-                  className={`h-11 rounded-full px-3 text-sm transition-colors ${pathname === '/farms' ? 'bg-[#FDFDF8] text-[#132A1D] hover:bg-[#FDFDF8] hover:text-[#132A1D]' : 'text-[#FDFDF8]/72 hover:bg-[#FDFDF8]/10 hover:text-[#FDFDF8]'}`}
+                  className={`ui-dim ui-focus h-11 rounded-control px-3 text-sm ${pathname === '/farms' ? 'bg-agri-field font-semibold text-agri-forest hover:bg-agri-field hover:text-agri-forest' : 'text-agri-surface/78 hover:bg-agri-surface/10 hover:text-agri-surface'}`}
                 >
-                  <Map className="size-4.5" />
+                  <Map className="size-5" />
                   <span>Farms</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -164,11 +169,6 @@ function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-3">
-        <div className="rounded-2xl bg-[#FDFDF8]/8 p-3 text-xs leading-relaxed text-[#FDFDF8]/60 group-data-[collapsible=icon]:hidden">
-          Better decisions begin with better farm data.
-        </div>
-      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );
@@ -191,10 +191,10 @@ function TopBar({ title }: { title: string }) {
   const displayName = identity?.name || identity?.email || 'Account';
   const initials = displayName.slice(0, 2).toUpperCase();
   return (
-    <header className="sticky top-0 z-20 flex h-18 items-center justify-between border-b border-[#D4DAC8] bg-[#FDFDF8]/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-agri-border bg-agri-surface px-4 sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
-        <SidebarTrigger className="size-9 rounded-full text-[#132A1D] hover:bg-[#E7EBDA] hover:text-[#132A1D]" />
-        <h1 className="truncate text-lg font-semibold text-[#132A1D] sm:text-xl">
+        <SidebarTrigger className="ui-press ui-focus size-10 rounded-control text-agri-text hover:bg-agri-field hover:text-agri-text" />
+        <h1 className="truncate text-base font-semibold text-agri-text sm:text-lg max-[280px]:sr-only">
           {title}
         </h1>
       </div>
@@ -206,18 +206,18 @@ function TopBar({ title }: { title: string }) {
               <Button
                 type="button"
                 variant="ghost"
-                className="h-11 gap-2 rounded-full px-1.5 pr-2 text-[#132A1D] hover:bg-[#E7EBDA] hover:text-[#132A1D] sm:pr-3"
+                className="ui-press ui-focus h-11 gap-2 rounded-control px-1.5 pr-2 text-agri-text hover:bg-agri-field hover:text-agri-text sm:pr-3"
               />
             }
           >
-            <span className="flex size-8 items-center justify-center rounded-full bg-[#132A1D] text-xs font-semibold text-[#FDFDF8]">
+            <span className="flex size-8 items-center justify-center rounded-full bg-agri-forest text-xs font-semibold text-agri-surface">
               {initials}
             </span>
             <span className="hidden text-left sm:block">
               <span className="block text-sm font-semibold leading-none">
                 {displayName}
               </span>
-              <span className="mt-1 block text-[11px] font-normal text-[#68756B]">
+              <span className="mt-1 block text-xs font-normal text-agri-text-muted">
                 {identity?.email ?? 'Signed in'}
               </span>
             </span>
@@ -225,7 +225,7 @@ function TopBar({ title }: { title: string }) {
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            className="w-52 rounded-2xl border-[#D4DAC8] bg-[#FDFDF8] p-2 text-[#132A1D]"
+            className="w-52 rounded-panel border-agri-border bg-agri-surface p-2 text-agri-text"
           >
             {/* FIX: Wrapped items in DropdownMenuGroup */}
             <DropdownMenuGroup>
@@ -234,11 +234,11 @@ function TopBar({ title }: { title: string }) {
               </DropdownMenuLabel>
               <DropdownMenuItem
                 render={<Link href="/profile" />}
-                className="rounded-xl px-3 py-2 focus:bg-[#E7EBDA] focus:text-[#132A1D]"
+                className="rounded-row px-3 py-2 focus:bg-agri-field focus:text-agri-text"
               >
                 <UserRound className="mr-2 size-4" /> Profile
               </DropdownMenuItem>
-              <DropdownMenuItem className="rounded-xl px-3 py-2 focus:bg-[#E7EBDA] focus:text-[#132A1D]">
+              <DropdownMenuItem className="rounded-row px-3 py-2 focus:bg-agri-field focus:text-agri-text">
                 <Settings className="mr-2 size-4" /> Settings
               </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -249,7 +249,7 @@ function TopBar({ title }: { title: string }) {
             <DropdownMenuGroup>
               <DropdownMenuItem
                 onClick={handleLogout}
-                className="rounded-xl px-3 py-2 text-[#B42318] focus:bg-[#FDECEA] focus:text-[#B42318]"
+                className="rounded-row px-3 py-2 text-agri-error-text focus:bg-agri-error-bg focus:text-agri-error-text"
               >
                 <LogOut className="mr-2 size-4" /> Log Out
               </DropdownMenuItem>
@@ -270,11 +270,139 @@ export function AppShell({
 }) {
   return (
     <SidebarProvider defaultOpen>
-      <AppSidebar />
-      <SidebarInset className="min-w-0 bg-[#E7EBDA]">
-        <TopBar title={title} />
-        <div className="flex-1 p-4 sm:p-6 lg:p-8">{children}</div>
-      </SidebarInset>
+      <PressFeedbackRoot>
+        <AppSidebar />
+        <SidebarInset className="min-w-0 bg-agri-canvas">
+          <TopBar title={title} />
+          <div className="flex-1 p-4 sm:p-6 lg:p-8">{children}</div>
+        </SidebarInset>
+      </PressFeedbackRoot>
     </SidebarProvider>
+  );
+}
+
+function PressFeedbackRoot({ children }: { children: ReactNode }) {
+  const rootRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const feedbackRoot = rootRef.current;
+    if (feedbackRoot === null) return;
+    const scope: HTMLDivElement = feedbackRoot;
+
+    const startedAt = new WeakMap<HTMLElement, number>();
+    const releaseTimers = new WeakMap<
+      HTMLElement,
+      ReturnType<typeof setTimeout>
+    >();
+    let active: HTMLElement | null = null;
+
+    function begin(element: HTMLElement, x?: number, y?: number) {
+      if (
+        element.hasAttribute('disabled') ||
+        element.getAttribute('aria-disabled') === 'true'
+      )
+        return;
+      const bounds = element.getBoundingClientRect();
+      const depth = element.classList.contains('ui-press--surface')
+        ? 0.985
+        : Math.max(
+            0.9,
+            Math.min(0.985, 1 - 8 / (bounds.width + bounds.height))
+          );
+      element.style.setProperty('--ui-press-scale', String(depth));
+      element.style.setProperty(
+        '--ui-px',
+        `${x === undefined ? 50 : ((x - bounds.left) / bounds.width) * 100}%`
+      );
+      element.style.setProperty(
+        '--ui-py',
+        `${y === undefined ? 50 : ((y - bounds.top) / bounds.height) * 100}%`
+      );
+      const oldTimer = releaseTimers.get(element);
+      if (oldTimer) clearTimeout(oldTimer);
+      startedAt.set(element, performance.now());
+      element.setAttribute('data-pressed', '');
+      active = element;
+    }
+
+    function end(element: HTMLElement | null) {
+      if (!element?.hasAttribute('data-pressed')) return;
+      const held = performance.now() - (startedAt.get(element) ?? 0);
+      const timer = setTimeout(
+        () => {
+          element.removeAttribute('data-pressed');
+          releaseTimers.delete(element);
+        },
+        Math.max(0, 90 - held)
+      );
+      releaseTimers.set(element, timer);
+      if (active === element) active = null;
+    }
+
+    function pointerDown(event: PointerEvent) {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const element = target.closest<HTMLElement>('.ui-press, .ui-dim');
+      if (element && scope.contains(element))
+        begin(element, event.clientX, event.clientY);
+    }
+
+    function keyDown(event: KeyboardEvent) {
+      if (event.repeat || (event.key !== ' ' && event.key !== 'Enter')) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const element = target.closest<HTMLElement>('.ui-press, .ui-dim');
+      if (!element || !scope.contains(element)) return;
+      if (event.key === ' ' && element instanceof HTMLAnchorElement) return;
+      begin(element);
+    }
+
+    function keyUp(event: KeyboardEvent) {
+      if (event.key === ' ' || event.key === 'Enter') {
+        const target = event.target;
+        if (target instanceof Element)
+          end(target.closest<HTMLElement>('.ui-press, .ui-dim'));
+      }
+    }
+
+    function focusOut(event: FocusEvent) {
+      const target = event.target;
+      if (target instanceof Element)
+        end(target.closest<HTMLElement>('.ui-press, .ui-dim'));
+    }
+
+    function pointerUp() {
+      end(active);
+    }
+
+    scope.addEventListener('pointerdown', pointerDown, {
+      passive: true,
+    });
+    document.addEventListener('pointerup', pointerUp, { passive: true });
+    document.addEventListener('pointercancel', pointerUp, { passive: true });
+    scope.addEventListener('keydown', keyDown);
+    scope.addEventListener('keyup', keyUp);
+    scope.addEventListener('focusout', focusOut);
+
+    return () => {
+      scope.removeEventListener('pointerdown', pointerDown);
+      document.removeEventListener('pointerup', pointerUp);
+      document.removeEventListener('pointercancel', pointerUp);
+      scope.removeEventListener('keydown', keyDown);
+      scope.removeEventListener('keyup', keyUp);
+      scope.removeEventListener('focusout', focusOut);
+      if (active) {
+        const timer = releaseTimers.get(active);
+        if (timer) clearTimeout(timer);
+        active.removeAttribute('data-pressed');
+      }
+    };
+  }, []);
+
+  return (
+    <div ref={rootRef} className="app-shell flex min-h-svh w-full">
+      {children}
+    </div>
   );
 }
