@@ -71,7 +71,7 @@ function Brand() {
     <Link
       href="/"
       aria-label="AgriSmart home"
-      className={`ui-dim ui-focus flex h-14 items-center gap-2 overflow-hidden rounded-control text-agri-surface ${state === 'collapsed' && !isMobile ? 'justify-center px-0' : 'px-3'}`}
+      className={`ui-dim ui-focus flex h-full items-center gap-2 overflow-hidden rounded-control text-agri-surface ${state === 'collapsed' && !isMobile ? 'justify-center px-0' : 'px-3'}`}
     >
       <span className="flex size-9 shrink-0 items-center justify-center">
         <Image
@@ -119,7 +119,7 @@ function AppSidebar() {
       }
       className="border-r-0 bg-agri-forest text-agri-surface [&_[data-sidebar=sidebar]]:!bg-agri-forest [&_[data-sidebar=sidebar]]:!text-agri-surface"
     >
-      <SidebarHeader className="p-3">
+      <SidebarHeader className="h-16 justify-center p-0 px-3">
         <Brand />
       </SidebarHeader>
       <SidebarContent
