@@ -2,6 +2,7 @@
 
 import {
   Bot,
+  Circle,
   ChevronDown,
   LayoutDashboard,
   LogOut,
@@ -20,6 +21,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/features/auth/store';
+import { useCurrentProfile } from '@/features/profile/queries';
 import { logout } from '@/features/auth/api';
 import { NotificationsPanel } from '@/features/notifications/NotificationsPanel';
 import {
@@ -34,6 +36,7 @@ import {
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
@@ -90,6 +93,15 @@ function Brand() {
 
 function AppSidebar() {
   const pathname = usePathname();
+  const { state, isMobile } = useSidebar();
+  const identity = useAuthStore((store) => store.identity);
+  const profileQuery = useCurrentProfile();
+  const profile = profileQuery.data;
+  const profileName = [profile?.firstName, profile?.lastName]
+    .filter(Boolean)
+    .join(' ');
+  const accountName =
+    profileName || identity?.name || identity?.email || 'Account';
 
   return (
     <Sidebar
@@ -169,6 +181,44 @@ function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="mt-auto p-3">
+        <Link
+          href="/profile"
+          aria-label={`Open profile for ${accountName}`}
+          className="ui-focus flex min-w-0 items-center gap-3 rounded-control border border-agri-surface/15 bg-agri-surface/5 p-2.5 transition-colors hover:bg-agri-surface/10"
+        >
+          <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-agri-field text-sm font-semibold text-agri-forest">
+            {profile?.avatar ? (
+              <Image
+                src={profile.avatar}
+                alt=""
+                fill
+                sizes="40px"
+                unoptimized
+                className="object-cover"
+              />
+            ) : (
+              accountName.slice(0, 1).toUpperCase()
+            )}
+          </span>
+          {(state === 'expanded' || isMobile) && (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-agri-surface">
+                  {accountName}
+                </span>
+                <span className="block truncate text-xs text-agri-surface/65">
+                  {identity?.email ?? 'View your profile'}
+                </span>
+              </span>
+              <Circle
+                className="size-4 shrink-0 text-agri-surface/55"
+                aria-hidden="true"
+              />
+            </>
+          )}
+        </Link>
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   );
@@ -178,6 +228,7 @@ function TopBar({ title }: { title: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const identity = useAuthStore((state) => state.identity);
+  const profileQuery = useCurrentProfile();
   async function handleLogout() {
     try {
       await logout();
@@ -206,22 +257,26 @@ function TopBar({ title }: { title: string }) {
               <Button
                 type="button"
                 variant="ghost"
-                className="ui-press ui-focus h-11 gap-2 rounded-control px-1.5 pr-2 text-agri-text hover:bg-agri-field hover:text-agri-text sm:pr-3"
+                aria-label="Open account menu"
+                className="ui-press ui-focus h-11 gap-2 rounded-control px-2 text-agri-text hover:bg-agri-field hover:text-agri-text"
               />
             }
           >
-            <span className="flex size-8 items-center justify-center rounded-full bg-agri-forest text-xs font-semibold text-agri-surface">
-              {initials}
+            <span className="relative flex size-8 items-center justify-center overflow-hidden rounded-full bg-agri-forest text-xs font-semibold text-agri-surface">
+              {profileQuery.data?.avatar ? (
+                <Image
+                  src={profileQuery.data.avatar}
+                  alt=""
+                  fill
+                  sizes="32px"
+                  unoptimized
+                  className="object-cover"
+                />
+              ) : (
+                initials
+              )}
             </span>
-            <span className="hidden text-left sm:block">
-              <span className="block text-sm font-semibold leading-none">
-                {displayName}
-              </span>
-              <span className="mt-1 block text-xs font-normal text-agri-text-muted">
-                {identity?.email ?? 'Signed in'}
-              </span>
-            </span>
-            <ChevronDown className="hidden size-4 sm:block" />
+            <ChevronDown className="size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"

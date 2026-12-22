@@ -48,8 +48,52 @@ export const ConversationScrollButton = ({
   onClick,
   ...props
 }: ConversationScrollButtonProps) => {
+  const buttonRef = React.useRef<HTMLButtonElement>(null);
+  const [isVisible, setIsVisible] = React.useState(false);
+
+  React.useEffect(() => {
+    const scrollContainer = buttonRef.current?.closest('[role="log"]');
+    if (!scrollContainer) return;
+
+    const updateVisibility = () => {
+      const remainingScroll =
+        scrollContainer.scrollHeight -
+        scrollContainer.scrollTop -
+        scrollContainer.clientHeight;
+      setIsVisible(
+        scrollContainer.scrollHeight > scrollContainer.clientHeight &&
+          remainingScroll > 24
+      );
+    };
+
+    updateVisibility();
+    scrollContainer.addEventListener('scroll', updateVisibility, {
+      passive: true,
+    });
+    const resizeObserver = new ResizeObserver(updateVisibility);
+    resizeObserver.observe(scrollContainer);
+    if (scrollContainer.firstElementChild) {
+      resizeObserver.observe(scrollContainer.firstElementChild);
+    }
+    const mutationObserver = new MutationObserver(updateVisibility);
+    mutationObserver.observe(scrollContainer, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+
+    return () => {
+      scrollContainer.removeEventListener('scroll', updateVisibility);
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+    };
+  }, []);
+
+  if (!isVisible) return null;
+
   return (
     <Button
+      ref={buttonRef}
       variant="outline"
       size="icon-sm"
       className={cn(

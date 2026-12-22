@@ -2,7 +2,6 @@
 
 import {
   Check,
-  CheckCircle2,
   Leaf,
   LoaderCircle,
   Menu,
@@ -157,12 +156,6 @@ function ConversationList({
                     <span className="block min-w-0 flex-1 truncate text-sm font-semibold">
                       {conversation.title}
                     </span>
-                    {conversation.status === 'completed' && (
-                      <CheckCircle2
-                        className="size-3.5 shrink-0 text-[#68756B]"
-                        aria-label="Finished"
-                      />
-                    )}
                   </span>
                   <span className="mt-1 block text-[11px] font-normal opacity-70">
                     {formatActivity(conversation.lastActivityAt)}
@@ -379,6 +372,12 @@ export function AiAssistantView() {
         setSelectedConversationId(conversation._id);
         setIsNewDraft(false);
       }
+      if (conversation.status === 'completed') {
+        conversation = await updateConversation.mutateAsync({
+          id: conversation._id,
+          input: { status: 'active' },
+        });
+      }
       await sendMessage.mutateAsync({ id: conversation._id, content });
       setPendingPrompt(null);
     } catch (error) {
@@ -404,20 +403,6 @@ export function AiAssistantView() {
         input: { title: renameValue.trim() },
       });
       setRenaming(false);
-    } catch (error) {
-      setConversationActionError(apiError(error));
-      return;
-    }
-  }
-
-  async function finishConversation() {
-    if (!selectedConversation) return;
-    try {
-      setConversationActionError('');
-      await updateConversation.mutateAsync({
-        id: selectedConversation._id,
-        input: { status: 'completed' },
-      });
     } catch (error) {
       setConversationActionError(apiError(error));
       return;
@@ -501,9 +486,6 @@ export function AiAssistantView() {
                     {conversationList}
                   </SheetContent>
                 </Sheet>
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#132A1D] text-[#FDFDF8]">
-                  <Leaf className="size-5" />
-                </span>
                 <div className="min-w-0">
                   {renaming && selectedConversation ? (
                     <form
@@ -549,45 +531,26 @@ export function AiAssistantView() {
                     </h2>
                   )}
                   <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#68756B]">
-                    <span
-                      className={`size-1.5 rounded-full ${selectedConversation?.status === 'completed' ? 'bg-[#68756B]' : 'bg-[#4F8A5B]'}`}
-                    />
-                    {selectedConversation?.status === 'completed'
-                      ? 'Conversation finished'
-                      : 'AgriSmart assistant'}
+                    <span className="size-1.5 rounded-full bg-[#4F8A5B]" />
+                    AgriSmart assistant
                   </p>
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 {selectedConversation && (
-                  <>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Rename conversation"
-                      onClick={() => {
-                        setRenameValue(selectedConversation.title);
-                        setRenaming(true);
-                      }}
-                      className="size-9 rounded-full text-[#68756B] hover:bg-[#E7EBDA] hover:text-[#132A1D]"
-                    >
-                      <Pencil className="size-4" />
-                    </Button>
-                    {selectedConversation.status === 'active' && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Finish conversation"
-                        disabled={updateConversation.isPending}
-                        onClick={() => void finishConversation()}
-                        className="size-9 rounded-full text-[#68756B] hover:bg-[#E7EBDA] hover:text-[#132A1D]"
-                      >
-                        <CheckCircle2 className="size-4" />
-                      </Button>
-                    )}
-                  </>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Rename conversation"
+                    onClick={() => {
+                      setRenameValue(selectedConversation.title);
+                      setRenaming(true);
+                    }}
+                    className="size-9 rounded-full text-[#68756B] hover:bg-[#E7EBDA] hover:text-[#132A1D]"
+                  >
+                    <Pencil className="size-4" />
+                  </Button>
                 )}
                 <Button
                   type="button"
@@ -682,14 +645,8 @@ export function AiAssistantView() {
                     setMessageError('');
                   }}
                   maxLength={5000}
-                  disabled={
-                    isSending || selectedConversation?.status === 'completed'
-                  }
-                  placeholder={
-                    selectedConversation?.status === 'completed'
-                      ? 'This conversation is finished. Start a new one to continue.'
-                      : 'Ask about crops, soil, pests, or weather…'
-                  }
+                  disabled={isSending}
+                  placeholder="Ask about crops, soil, pests, or weather…"
                   className="min-h-14 text-sm text-[#132A1D] placeholder:text-[#68756B]/70"
                 />
                 <PromptInputFooter className="justify-between px-2 pb-2">
@@ -698,11 +655,7 @@ export function AiAssistantView() {
                   </span>
                   <PromptInputSubmit
                     status={isSending ? 'submitted' : 'ready'}
-                    disabled={
-                      !input.trim() ||
-                      input.trim().length > 5000 ||
-                      selectedConversation?.status === 'completed'
-                    }
+                    disabled={!input.trim() || input.trim().length > 5000}
                     className="size-9 rounded-full bg-[#132A1D] text-[#FDFDF8] hover:bg-[#1F3527]"
                   />
                 </PromptInputFooter>
