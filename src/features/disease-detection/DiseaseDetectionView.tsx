@@ -12,6 +12,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ApiError } from '@/shared/api/api-error';
 import { useCurrentProfile } from '@/features/profile/queries';
 import { AppShell } from '@/features/shared/AppShell';
@@ -247,7 +248,7 @@ export function DiseaseDetectionView() {
               }}
               className={`flex min-h-64 cursor-pointer flex-col items-center justify-center rounded-[1.25rem] border-2 border-dashed px-6 text-center transition-colors ${isDragging ? 'border-[#21633A] bg-[#E2F2E8]' : 'border-[#AEB8A5] bg-[#F2F4EA]'}`}
             >
-              <input
+              <Input
                 type="file"
                 accept={ACCEPTED_IMAGE_TYPES.join(',')}
                 className="sr-only"

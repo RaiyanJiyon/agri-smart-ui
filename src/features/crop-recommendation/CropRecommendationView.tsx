@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ApiError } from '@/shared/api/api-error';
 import { useCurrentProfile } from '@/features/profile/queries';
 import { AppShell } from '@/features/shared/AppShell';
@@ -307,7 +308,7 @@ export function CropRecommendationView() {
                       {field.label}
                     </span>
                     <span className="relative block">
-                      <input
+                      <Input
                         {...form.register(field.name)}
                         type={field.type}
                         placeholder={

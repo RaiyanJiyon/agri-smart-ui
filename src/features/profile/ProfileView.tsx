@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { AppShell } from '@/features/shared/AppShell';
 import { PageIntro, cardClass, inputClass } from '@/features/shared/shared';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ApiError } from '@/shared/api/api-error';
 import {
   profileFormSchema,
@@ -119,7 +120,7 @@ export function ProfileView() {
                     <span className="mb-2 block text-sm font-medium text-[#1F3527]">
                       {field.label}
                     </span>
-                    <input
+                    <Input
                       {...form.register(field.name)}
                       type={
                         field.name === 'phone'

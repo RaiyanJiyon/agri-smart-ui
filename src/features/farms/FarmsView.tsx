@@ -5,6 +5,14 @@ import { MapPin, Pencil, Plus, Tractor, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { ApiError } from '@/shared/api/api-error';
 import { AppShell } from '@/features/shared/AppShell';
 import { PageIntro, cardClass, inputClass } from '@/features/shared/shared';
@@ -133,7 +141,7 @@ export function FarmsView() {
                 <span className="mb-2 block text-sm font-medium text-[#1F3527]">
                   Farm name
                 </span>
-                <input
+                <Input
                   {...form.register('name')}
                   className={inputClass}
                   maxLength={100}
@@ -153,7 +161,7 @@ export function FarmsView() {
                 <span className="mb-2 block text-sm font-medium text-[#1F3527]">
                   Location
                 </span>
-                <input
+                <Input
                   {...form.register('location')}
                   className={inputClass}
                   maxLength={300}
@@ -173,7 +181,7 @@ export function FarmsView() {
                 <span className="mb-2 block text-sm font-medium text-[#1F3527]">
                   Area
                 </span>
-                <input
+                <Input
                   {...form.register('area')}
                   type="number"
                   min="0.01"
@@ -194,12 +202,31 @@ export function FarmsView() {
                 <span className="mb-2 block text-sm font-medium text-[#1F3527]">
                   Area unit
                 </span>
-                <select {...form.register('areaUnit')} className={inputClass}>
-                  <option value="acre">Acre</option>
-                  <option value="hectare">Hectare</option>
-                  <option value="bigha">Bigha</option>
-                  <option value="katha">Katha</option>
-                </select>
+                <Select
+                  value={form.watch('areaUnit')}
+                  onValueChange={(value) => {
+                    if (value) {
+                      form.setValue(
+                        'areaUnit',
+                        value as FarmFormInput['areaUnit'],
+                        {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        }
+                      );
+                    }
+                  }}
+                >
+                  <SelectTrigger className={inputClass}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="acre">Acre</SelectItem>
+                    <SelectItem value="hectare">Hectare</SelectItem>
+                    <SelectItem value="bigha">Bigha</SelectItem>
+                    <SelectItem value="katha">Katha</SelectItem>
+                  </SelectContent>
+                </Select>
               </label>
             </div>
             {mutationError && (

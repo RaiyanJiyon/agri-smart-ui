@@ -17,6 +17,7 @@ import { useMemo, useState } from 'react';
 import { z } from 'zod';
 import { AppShell } from '@/features/shared/AppShell';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ApiError } from '@/shared/api/api-error';
 import { useCurrentProfile } from '@/features/profile/queries';
 import {
@@ -100,7 +101,7 @@ function ConversationList({
         </Button>
         <div className="relative mt-3">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#68756B]" />
-          <input
+          <Input
             value={search}
             onChange={(event) => setSearch(event.currentTarget.value)}
             placeholder="Search conversations"
@@ -453,7 +454,7 @@ export function AiAssistantView() {
                     onSubmit={renameSelectedConversation}
                     className="flex items-center gap-1"
                   >
-                    <input
+                    <Input
                       value={renameValue}
                       onChange={(event) =>
                         setRenameValue(event.currentTarget.value)

@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { AuthShell } from '@/features/auth/AuthShell';
 import { ApiError } from '@/shared/api/api-error';
 import { resendVerificationEmail, verifyEmail } from './api';
@@ -102,7 +103,7 @@ export function VerifyEmailForm() {
           Email address
           <span className="relative mt-2 block">
             <Mail className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-[#68756B]" />
-            <input
+            <Input
               type="email"
               autoComplete="email"
               value={email}

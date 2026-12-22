@@ -1,6 +1,8 @@
 import { ArrowRight, Eye, EyeOff, Leaf, LoaderCircle } from 'lucide-react';
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -95,7 +97,7 @@ export function AuthField({
   const password = type === 'password';
 
   return (
-    <label className="block">
+    <Label className="block">
       <span className="mb-2 block text-sm font-medium text-[#1F3527]">
         {label}
       </span>
@@ -103,7 +105,7 @@ export function AuthField({
         <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[#68756B]">
           {icon}
         </span>
-        <input
+        <Input
           {...props}
           type={password && visible ? 'text' : type}
           aria-invalid={Boolean(error)}
@@ -133,7 +135,7 @@ export function AuthField({
           {error}
         </span>
       )}
-    </label>
+    </Label>
   );
 }
 

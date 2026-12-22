@@ -1,6 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 export function PageIntro({
   title,
@@ -38,11 +39,9 @@ export function StatusBadge({
         ? 'bg-[#FFF1D6] text-[#8A5A16]'
         : 'bg-[#FDECEA] text-[#B42318]';
   return (
-    <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ${style}`}
-    >
+    <Badge className={`border-0 px-2.5 py-1 text-[11px] ${style}`}>
       {status}
-    </span>
+    </Badge>
   );
 }
 

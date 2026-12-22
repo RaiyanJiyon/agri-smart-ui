@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { ArrowUpIcon } from 'lucide-react';
 
@@ -41,12 +42,12 @@ export const PromptInputTextarea = React.forwardRef<
   };
 
   return (
-    <textarea
+    <Textarea
       ref={ref}
       rows={1}
       onKeyDown={handleKeyDown}
       className={cn(
-        'w-full resize-none bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground',
+        'min-h-0 w-full resize-none border-0 bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:ring-0',
         className
       )}
       {...props}
