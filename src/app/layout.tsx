@@ -7,6 +7,11 @@ export const metadata: Metadata = {
   title: 'AgriSmart — AI Crop Recommendations & Disease Detection',
   description:
     'AgriSmart is an AI platform for farmers: crop recommendations from your soil data, instant plant disease detection from a photo, and a farming assistant.',
+  icons: {
+    icon: '/assets/agrismart_logo.png',
+    shortcut: '/assets/agrismart_logo.png',
+    apple: '/assets/agrismart_logo.png',
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
