@@ -7,6 +7,13 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 import { ApiError } from '@/shared/api/api-error';
 import { useCurrentProfile } from '@/features/profile/queries';
 import { AppShell } from '@/features/shared/AppShell';
@@ -156,15 +163,20 @@ function formatDate(value: string) {
 
 function RecommendationResult({
   recommendation,
+  onNewAssessment,
+  idPrefix = 'main',
 }: {
   recommendation: CropRecommendation;
+  onNewAssessment?: () => void;
+  idPrefix?: string;
 }) {
   const result = recommendation.recommendationResult;
   const primaryCrop = result?.recommendedCrops[0];
+  const resultTitleId = `recommendation-result-title-${idPrefix}-${recommendation._id}`;
 
   return (
     <aside
-      aria-labelledby="recommendation-result-title"
+      aria-labelledby={resultTitleId}
       className="rounded-panel border border-agri-forest bg-agri-forest p-6 text-agri-surface sm:p-8"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-agri-surface/20 pb-5">
@@ -172,7 +184,19 @@ function RecommendationResult({
           <Sprout aria-hidden="true" className="size-5" />
           Crop assessment
         </div>
-        <StatusPill status={recommendation.processingStatus} />
+        <div className="flex items-center gap-2">
+          {onNewAssessment && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={onNewAssessment}
+              className="ui-focus min-h-9 rounded-control px-3 text-xs text-agri-surface hover:bg-agri-surface/10 hover:text-agri-surface"
+            >
+              New assessment
+            </Button>
+          )}
+          <StatusPill status={recommendation.processingStatus} />
+        </div>
       </div>
 
       {recommendation.processingStatus === 'completed' && result ? (
@@ -181,7 +205,7 @@ function RecommendationResult({
             Recommended crop
           </p>
           <h2
-            id="recommendation-result-title"
+            id={resultTitleId}
             className="mt-2 text-3xl font-semibold leading-9 tracking-tight"
           >
             {primaryCrop ?? 'Recommendation ready'}
@@ -210,10 +234,7 @@ function RecommendationResult({
         </div>
       ) : recommendation.processingStatus === 'failed' ? (
         <div className="pt-6">
-          <h2
-            id="recommendation-result-title"
-            className="text-lg font-semibold leading-6"
-          >
+          <h2 id={resultTitleId} className="text-lg font-semibold leading-6">
             Recommendation could not be created
           </h2>
           <p className="mt-3 text-sm leading-6 text-agri-surface/75">
@@ -222,10 +243,7 @@ function RecommendationResult({
         </div>
       ) : (
         <div className="pt-6" role="status" aria-live="polite">
-          <h2
-            id="recommendation-result-title"
-            className="text-lg font-semibold leading-6"
-          >
+          <h2 id={resultTitleId} className="text-lg font-semibold leading-6">
             {recommendation.processingStatus === 'pending'
               ? 'Request queued'
               : 'Assessment in progress'}
@@ -255,6 +273,12 @@ export function CropRecommendationView() {
   const createRecommendation = useCreateCropRecommendation();
   const deleteRecommendation = useDeleteCropRecommendation();
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [displayedRecommendationId, setDisplayedRecommendationId] = useState<
+    string | null
+  >(null);
+  const [detailRecommendationId, setDetailRecommendationId] = useState<
+    string | null
+  >(null);
   const form = useForm<
     CropRecommendationFormInput,
     unknown,
@@ -281,15 +305,25 @@ export function CropRecommendationView() {
       ),
     [recommendationsQuery.data]
   );
-  const latestRecommendation = recommendations[0];
+  const displayedRecommendation = displayedRecommendationId
+    ? recommendations.find(
+        (recommendation) => recommendation._id === displayedRecommendationId
+      )
+    : undefined;
+  const detailRecommendation = detailRecommendationId
+    ? recommendations.find(
+        (recommendation) => recommendation._id === detailRecommendationId
+      )
+    : undefined;
 
   async function submit(values: CropRecommendationFormValues) {
     if (!profileQuery.data?._id) return;
     try {
-      await createRecommendation.mutateAsync({
+      const recommendation = await createRecommendation.mutateAsync({
         profileId: profileQuery.data._id,
         inputParameters: values,
       });
+      setDisplayedRecommendationId(recommendation._id);
     } catch {
       return;
     }
@@ -298,6 +332,12 @@ export function CropRecommendationView() {
   async function deleteRecommendationById(id: string) {
     try {
       await deleteRecommendation.mutateAsync(id);
+      if (displayedRecommendationId === id) {
+        setDisplayedRecommendationId(null);
+      }
+      if (detailRecommendationId === id) {
+        setDetailRecommendationId(null);
+      }
       setConfirmDeleteId(null);
     } catch {
       return;
@@ -461,8 +501,14 @@ export function CropRecommendationView() {
           </form>
 
           <div className="min-w-0">
-            {latestRecommendation ? (
-              <RecommendationResult recommendation={latestRecommendation} />
+            {displayedRecommendation ? (
+              <RecommendationResult
+                recommendation={displayedRecommendation}
+                onNewAssessment={() => {
+                  setDisplayedRecommendationId(null);
+                  form.reset();
+                }}
+              />
             ) : recommendationsQuery.isPending ? (
               <div
                 className="agri-skeleton min-h-72 rounded-panel border border-agri-border"
@@ -563,37 +609,47 @@ export function CropRecommendationView() {
                 const crops = item.recommendationResult?.recommendedCrops ?? [];
                 const confidence = item.recommendationResult?.confidence;
                 const isConfirming = confirmDeleteId === item._id;
+                const isSelected = detailRecommendationId === item._id;
                 return (
                   <li
                     key={item._id}
-                    className="grid gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.5fr)_auto_auto] lg:items-center"
+                    className={`grid gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.5fr)_auto_auto] lg:items-center ${isSelected ? 'bg-agri-field/50' : ''}`}
                   >
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold leading-5 text-agri-text">
-                        {item.inputParameters.location}
-                      </p>
-                      <p className="mt-1 text-xs leading-4 text-agri-text-muted">
-                        {formatDate(item.requestedAt)}
-                      </p>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-medium leading-4 text-agri-text-muted">
-                        Suggested crop
-                      </p>
-                      <p className="mt-1 break-words text-sm leading-5 text-agri-text">
-                        {crops.length ? crops.join(', ') : 'Not available yet'}
-                      </p>
-                    </div>
-                    <div className="flex items-center justify-between gap-3 md:block">
-                      <span className="text-xs text-agri-text-muted lg:sr-only">
-                        Confidence
+                    <button
+                      type="button"
+                      aria-label={`View recommendation details for ${item.inputParameters.location}, ${formatDate(item.requestedAt)}`}
+                      onClick={() => setDetailRecommendationId(item._id)}
+                      className="ui-focus grid min-w-0 gap-4 rounded-control text-left sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:col-span-3 lg:grid-cols-subgrid"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-sm font-semibold leading-5 text-agri-text">
+                          {item.inputParameters.location}
+                        </span>
+                        <span className="mt-1 block text-xs leading-4 text-agri-text-muted">
+                          {formatDate(item.requestedAt)}
+                        </span>
                       </span>
-                      <span className="text-sm tabular-nums text-agri-text">
-                        {confidence === null || confidence === undefined
-                          ? '—'
-                          : `${Math.round(confidence * 100)}%`}
+                      <span className="min-w-0">
+                        <span className="block text-xs font-medium leading-4 text-agri-text-muted">
+                          Suggested crop
+                        </span>
+                        <span className="mt-1 block break-words text-sm leading-5 text-agri-text">
+                          {crops.length
+                            ? crops.join(', ')
+                            : 'Not available yet'}
+                        </span>
                       </span>
-                    </div>
+                      <span className="flex items-center justify-between gap-3 md:block lg:flex lg:items-center lg:justify-start">
+                        <span className="text-xs text-agri-text-muted lg:sr-only">
+                          Confidence
+                        </span>
+                        <span className="text-sm tabular-nums text-agri-text">
+                          {confidence === null || confidence === undefined
+                            ? '—'
+                            : `${Math.round(confidence * 100)}%`}
+                        </span>
+                      </span>
+                    </button>
                     <div className="flex items-center justify-between gap-3 lg:justify-end">
                       <StatusPill status={item.processingStatus} />
                       {isConfirming ? (
@@ -654,6 +710,32 @@ export function CropRecommendationView() {
             </p>
           )}
         </section>
+        <Sheet
+          open={detailRecommendation !== undefined}
+          onOpenChange={(open) => {
+            if (!open) setDetailRecommendationId(null);
+          }}
+        >
+          <SheetContent className="w-[min(92vw,42rem)] overflow-y-auto border-agri-border bg-agri-canvas p-4 sm:max-w-2xl sm:p-6">
+            {detailRecommendation && (
+              <>
+                <SheetHeader className="px-0 pt-0">
+                  <SheetTitle className="pr-8 text-agri-text">
+                    Recommendation details
+                  </SheetTitle>
+                  <SheetDescription className="text-agri-text-muted">
+                    {detailRecommendation.inputParameters.location} ·{' '}
+                    {formatDate(detailRecommendation.requestedAt)}
+                  </SheetDescription>
+                </SheetHeader>
+                <RecommendationResult
+                  recommendation={detailRecommendation}
+                  idPrefix="drawer"
+                />
+              </>
+            )}
+          </SheetContent>
+        </Sheet>
       </div>
     </AppShell>
   );
