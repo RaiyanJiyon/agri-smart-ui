@@ -214,9 +214,9 @@ function DashboardData({
   return (
     <>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <h2 className="text-2xl font-semibold leading-8 tracking-[-0.02em] text-agri-text">
+        <h1 className="text-2xl font-semibold leading-8 tracking-[-0.02em] text-agri-text">
           {greeting}
-        </h2>
+        </h1>
         <Link
           href="/crop-recommendation"
           className="ui-press ui-focus inline-flex min-h-11 items-center justify-center gap-3 rounded-control bg-agri-forest px-4 py-2 text-sm font-semibold text-agri-surface hover:bg-agri-forest-hover max-[280px]:gap-2 max-[280px]:px-2 lg:min-w-60"

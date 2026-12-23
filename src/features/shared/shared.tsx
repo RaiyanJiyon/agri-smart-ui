@@ -15,9 +15,9 @@ export function PageIntro({
   return (
     <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h2 className="text-2xl font-semibold text-[#132A1D] sm:text-3xl">
+        <h1 className="text-2xl font-semibold text-[#132A1D] sm:text-3xl">
           {title}
-        </h2>
+        </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#68756B] sm:text-base">
           {description}
         </p>

@@ -226,7 +226,7 @@ function AppSidebar() {
   );
 }
 
-function TopBar({ title }: { title: string }) {
+function TopBar({ title }: { title?: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const identity = useAuthStore((state) => state.identity);
@@ -247,9 +247,11 @@ function TopBar({ title }: { title: string }) {
     <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-agri-border bg-agri-surface px-4 sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
         <SidebarTrigger className="ui-press ui-focus size-10 rounded-control text-agri-text hover:bg-agri-field hover:text-agri-text" />
-        <h1 className="truncate text-base font-semibold text-agri-text sm:text-lg max-[280px]:sr-only">
-          {title}
-        </h1>
+        {title && (
+          <h1 className="truncate text-base font-semibold text-agri-text sm:text-lg max-[280px]:sr-only">
+            {title}
+          </h1>
+        )}
       </div>
       <div className="flex items-center gap-2 sm:gap-3">
         <NotificationsPanel />
@@ -319,16 +321,18 @@ function TopBar({ title }: { title: string }) {
 
 export function AppShell({
   title,
+  showTopBarTitle = false,
   children,
 }: {
   title: string;
+  showTopBarTitle?: boolean;
   children: ReactNode;
 }) {
   return (
     <PressFeedbackRoot>
       <AppSidebar />
       <SidebarInset className="min-w-0 bg-agri-canvas">
-        <TopBar title={title} />
+        <TopBar title={showTopBarTitle ? title : undefined} />
         <div className="flex-1 p-4 sm:p-6 lg:p-8">{children}</div>
       </SidebarInset>
     </PressFeedbackRoot>
