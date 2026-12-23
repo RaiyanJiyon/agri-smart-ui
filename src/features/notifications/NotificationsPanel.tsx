@@ -12,12 +12,10 @@ import {
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { ApiError } from '@/shared/api/api-error';
 import {
   useDeleteNotification,
@@ -49,22 +47,50 @@ function formatDate(value?: string) {
     : date.toISOString().slice(0, 16).replace('T', ' ');
 }
 
+const INITIAL_VISIBLE_COUNT = 5;
+const NOTIFICATIONS_PER_STEP = 5;
+
 export function NotificationsPanel() {
   const notificationsQuery = useNotifications();
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
   const deleteNotification = useDeleteNotification();
   const [open, setOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COUNT);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const pages = notificationsQuery.data?.pages ?? [];
   const notifications = pages.flatMap((page) => page.notifications);
+  const visibleNotifications = notifications.slice(0, visibleCount);
   const unreadCount = pages[0]?.unreadCount ?? 0;
+  const canShowMoreLoaded = visibleCount < notifications.length;
   const mutationError =
     markRead.error ?? markAllRead.error ?? deleteNotification.error;
 
+  async function loadMoreNotifications() {
+    if (canShowMoreLoaded) {
+      setVisibleCount((count) =>
+        Math.min(count + NOTIFICATIONS_PER_STEP, notifications.length)
+      );
+      return;
+    }
+
+    if (!notificationsQuery.hasNextPage) return;
+    const result = await notificationsQuery.fetchNextPage();
+    if (!result.isError) {
+      setVisibleCount((count) => count + NOTIFICATIONS_PER_STEP);
+    }
+  }
+
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger
+    <Popover
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (nextOpen) setVisibleCount(INITIAL_VISIBLE_COUNT);
+        else setConfirmDeleteId(null);
+      }}
+    >
+      <PopoverTrigger
         render={
           <Button
             type="button"
@@ -86,16 +112,16 @@ export function NotificationsPanel() {
           </Button>
         }
       />
-      <SheetContent
-        side="right"
-        className="flex w-[92vw] max-w-[440px] flex-col border-l border-[#D4DAC8] bg-[#FDFDF8] p-0 text-[#132A1D]"
+      <PopoverContent
+        align="end"
+        side="bottom"
+        sideOffset={10}
+        className="flex max-h-[min(75vh,34rem)] w-[min(92vw,26rem)] flex-col overflow-hidden rounded-2xl border border-[#D4DAC8] bg-[#FDFDF8] p-0 text-[#132A1D] shadow-xl"
       >
-        <SheetHeader className="border-b border-[#D4DAC8] px-5 py-5 pr-12">
+        <div className="border-b border-[#D4DAC8] px-4 py-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <SheetTitle className="text-lg font-semibold">
-                Notifications
-              </SheetTitle>
+              <h2 className="text-base font-semibold">Notifications</h2>
               <p className="mt-1 text-xs text-[#68756B]">
                 {unreadCount ? `${unreadCount} unread` : 'You’re all caught up'}
               </p>
@@ -112,18 +138,18 @@ export function NotificationsPanel() {
               </Button>
             )}
           </div>
-        </SheetHeader>
+        </div>
 
         {mutationError && (
           <p
             role="alert"
-            className="mx-5 mt-4 rounded-xl bg-[#FDECEA] px-3 py-2 text-xs text-[#B42318]"
+            className="mx-3 mt-3 rounded-xl bg-[#FDECEA] px-3 py-2 text-xs text-[#B42318]"
           >
             {errorMessage(mutationError)}
           </p>
         )}
 
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="min-h-0 flex-1 overflow-y-auto p-3">
           {notificationsQuery.isError && notificationsQuery.data && (
             <p
               role="status"
@@ -170,11 +196,11 @@ export function NotificationsPanel() {
               </p>
             </div>
           ) : (
-            <div className="space-y-3">
-              {notifications.map((notification) => (
+            <div className="space-y-2">
+              {visibleNotifications.map((notification) => (
                 <article
                   key={notification._id}
-                  className={`rounded-2xl border p-4 ${notification.status === 'unread' ? 'border-[#C6D8C1] bg-[#F2F7F0]' : 'border-[#D4DAC8] bg-[#FDFDF8]'}`}
+                  className={`rounded-xl border p-3 ${notification.status === 'unread' ? 'border-[#C6D8C1] bg-[#F2F7F0]' : 'border-[#D4DAC8] bg-[#FDFDF8]'}`}
                 >
                   <div className="flex items-start gap-3">
                     <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-[#E7EBDA] text-[#1F3527]">
@@ -192,7 +218,7 @@ export function NotificationsPanel() {
                           />
                         )}
                       </div>
-                      <p className="mt-1 text-sm leading-5 text-[#68756B]">
+                      <p className="mt-1 text-xs leading-5 text-[#68756B]">
                         {notification.message}
                       </p>
                       <p className="mt-2 text-[11px] text-[#68756B]">
@@ -259,17 +285,17 @@ export function NotificationsPanel() {
                   </div>
                 </article>
               ))}
-              {notificationsQuery.hasNextPage && (
+              {(canShowMoreLoaded || notificationsQuery.hasNextPage) && (
                 <Button
                   type="button"
                   variant="outline"
                   disabled={notificationsQuery.isFetchingNextPage}
-                  onClick={() => void notificationsQuery.fetchNextPage()}
-                  className="w-full rounded-full"
+                  onClick={() => void loadMoreNotifications()}
+                  className="w-full rounded-full border-[#D4DAC8] text-[#1F3527]"
                 >
                   {notificationsQuery.isFetchingNextPage
                     ? 'Loading…'
-                    : 'Load more'}
+                    : 'Load more notifications'}
                 </Button>
               )}
               {notificationsQuery.isFetchNextPageError && (
@@ -280,7 +306,7 @@ export function NotificationsPanel() {
             </div>
           )}
         </div>
-      </SheetContent>
-    </Sheet>
+      </PopoverContent>
+    </Popover>
   );
 }

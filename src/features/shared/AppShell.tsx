@@ -3,7 +3,6 @@
 import {
   Bot,
   Circle,
-  ChevronDown,
   LayoutDashboard,
   LogOut,
   Map,
@@ -279,7 +278,6 @@ function TopBar({ title }: { title: string }) {
                 initials
               )}
             </span>
-            <ChevronDown className="size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
