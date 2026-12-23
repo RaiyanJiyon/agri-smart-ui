@@ -44,7 +44,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarProvider,
   SidebarRail,
   SidebarTrigger,
   useSidebar,
@@ -324,15 +323,13 @@ export function AppShell({
   children: ReactNode;
 }) {
   return (
-    <SidebarProvider defaultOpen>
-      <PressFeedbackRoot>
-        <AppSidebar />
-        <SidebarInset className="min-w-0 bg-agri-canvas">
-          <TopBar title={title} />
-          <div className="flex-1 p-4 sm:p-6 lg:p-8">{children}</div>
-        </SidebarInset>
-      </PressFeedbackRoot>
-    </SidebarProvider>
+    <PressFeedbackRoot>
+      <AppSidebar />
+      <SidebarInset className="min-w-0 bg-agri-canvas">
+        <TopBar title={title} />
+        <div className="flex-1 p-4 sm:p-6 lg:p-8">{children}</div>
+      </SidebarInset>
+    </PressFeedbackRoot>
   );
 }
 
