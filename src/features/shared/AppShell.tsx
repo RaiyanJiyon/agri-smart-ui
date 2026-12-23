@@ -97,10 +97,14 @@ function AppSidebar() {
   const profileQuery = useCurrentProfile();
   const profile = profileQuery.data;
   const profileName = [profile?.firstName, profile?.lastName]
-    .filter(Boolean)
+    .filter((name) => name?.trim())
+    .map((name) => name?.trim())
     .join(' ');
   const accountName =
-    profileName || identity?.name || identity?.email || 'Account';
+    profileName ||
+    identity?.name?.trim() ||
+    identity?.email?.split('@')[0] ||
+    'Account';
 
   return (
     <Sidebar
