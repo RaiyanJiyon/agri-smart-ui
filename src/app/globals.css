@@ -279,6 +279,8 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-color: var(--agri-text-muted) var(--agri-canvas);
+    scrollbar-width: thin;
   }
   body {
     @apply bg-background text-foreground;
@@ -286,6 +288,29 @@
   html {
     @apply font-sans scroll-smooth;
   }
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--agri-canvas);
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid var(--agri-canvas);
+  border-radius: var(--agri-radius-pill);
+  background: var(--agri-text-muted);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--agri-forest-hover);
+}
+
+*::-webkit-scrollbar-corner {
+  background: var(--agri-canvas);
 }
 
 @keyframes spin-slow {
