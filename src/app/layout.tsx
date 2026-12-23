@@ -4,7 +4,10 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { QueryProvider } from './query-provider';
 
 export const metadata: Metadata = {
-  title: 'AgriSmart — AI Crop Recommendations & Disease Detection',
+  title: {
+    default: 'AgriSmart — AI Crop Recommendations & Disease Detection',
+    template: '%s | AgriSmart',
+  },
   description:
     'AgriSmart is an AI platform for farmers: crop recommendations from your soil data, instant plant disease detection from a photo, and a farming assistant.',
   icons: {
