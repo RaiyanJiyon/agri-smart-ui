@@ -1,22 +1,22 @@
+import Image from 'next/image';
 import { Eyebrow } from '@/shared/components/layout/ui';
 
-const brands = [
-  'Blossom',
-  'Iceberg',
-  'Leafe',
-  'Minty',
-  'luminous',
-  'Blossom',
-  'Iceberg',
+const logos = [
+  { name: 'Marshfield', src: '/assets/demo-logos/marshfield.svg' },
+  { name: 'Pomona Labs', src: '/assets/demo-logos/pomona-labs.svg' },
+  { name: 'Fernhouse', src: '/assets/demo-logos/fernhouse.svg' },
+  { name: 'Delta Greens', src: '/assets/demo-logos/delta-greens.svg' },
+  { name: 'Dunlin Farms', src: '/assets/demo-logos/dunlin-farms.svg' },
 ];
 
 export function TrustBar() {
   return (
     <section className="py-16 text-center md:py-24">
-      <Eyebrow>Trusted by Top Agriculture Leader</Eyebrow>
+      <Eyebrow>Illustrative Demo Partners</Eyebrow>
       <div
         className="trust-marquee mt-10"
-        aria-label="Trusted agriculture partners"
+        role="group"
+        aria-label="Fictional partner logo concepts"
       >
         <div className="trust-marquee__track">
           {[0, 1].map((copy) => (
@@ -25,17 +25,15 @@ export function TrustBar() {
               className="trust-marquee__group"
               aria-hidden={copy === 1 ? true : undefined}
             >
-              {brands.map((brand, index) => (
-                <span
-                  key={`${copy}-${brand}-${index}`}
-                  className="cursor-pointer text-xl font-semibold tracking-tight text-[#68756B]/60 transition-opacity hover:opacity-100 md:text-2xl"
-                  style={{
-                    opacity: index > 4 ? 0.35 : 0.8,
-                    fontFamily: 'var(--font-display)',
-                  }}
-                >
-                  {brand}
-                </span>
+              {logos.map((logo) => (
+                <Image
+                  key={`${copy}-${logo.name}`}
+                  src={logo.src}
+                  alt={logo.name}
+                  width={248}
+                  height={27}
+                  className="h-7 w-auto max-w-40 cursor-pointer object-contain opacity-60 transition-opacity hover:opacity-100 md:h-8"
+                />
               ))}
             </div>
           ))}
