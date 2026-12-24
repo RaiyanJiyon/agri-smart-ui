@@ -1,3 +1,9 @@
+import {
+  Reveal,
+  Stagger,
+  staggerItem,
+  MotionItem,
+} from '@/shared/components/layout/motion';
 import { Eyebrow, PillButton } from '@/shared/components/layout/ui';
 import Image from 'next/image';
 
@@ -28,7 +34,7 @@ const posts = [
 export function Newsroom() {
   return (
     <section id="newsroom" className="py-16 md:py-24">
-      <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+      <Reveal className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
         <div>
           <Eyebrow>Newsroom</Eyebrow>
           <h2 className="mt-6 max-w-lg text-3xl font-bold leading-tight md:text-5xl">
@@ -44,13 +50,16 @@ export function Newsroom() {
             <PillButton variant="dark">Explore More</PillButton>
           </div>
         </div>
-      </div>
+      </Reveal>
 
-      <div className="mt-12 grid gap-6 md:grid-cols-3">
+      <Stagger className="mt-12 grid gap-6 md:grid-cols-3">
         {posts.map((p) => (
-          <article
+          <MotionItem
+            as="article"
             key={p.title}
-            className="rounded-[2rem] bg-[#F2F4EA] p-3 transition-all hover:-translate-y-1 hover:shadow-xl"
+            variants={staggerItem}
+            hover
+            className="group overflow-hidden rounded-[2rem] bg-[#F2F4EA] p-3 transition-shadow hover:shadow-xl"
           >
             <Image
               src={p.img}
@@ -69,9 +78,9 @@ export function Newsroom() {
               </h3>
               <p className="mt-6 text-xs text-[#68756B]">{p.date}</p>
             </div>
-          </article>
+          </MotionItem>
         ))}
-      </div>
+      </Stagger>
     </section>
   );
 }

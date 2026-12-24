@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Reveal } from '@/shared/components/layout/motion';
 import { Eyebrow } from '@/shared/components/layout/ui';
 import Image from 'next/image';
 
@@ -33,20 +35,24 @@ export function Features() {
 
   return (
     <section id="features" className="py-16 md:py-24">
-      <Eyebrow>Our Core Features</Eyebrow>
-      <h2 className="mt-6 max-w-2xl text-3xl font-bold leading-tight md:text-5xl">
-        Powerful Features Behind Every Recommendation
-      </h2>
+      <Reveal>
+        <Eyebrow>Our Core Features</Eyebrow>
+        <h2 className="mt-6 max-w-2xl text-3xl font-bold leading-tight md:text-5xl">
+          Powerful Features Behind Every Recommendation
+        </h2>
+      </Reveal>
 
       <div className="mt-12 grid gap-10 md:grid-cols-2 md:items-start">
-        <Image
-          src="/assets/features.jpg"
-          alt="Drone lowering a payload crate over misty fields"
-          width={1024}
-          height={1024}
-          loading="lazy"
-          className="aspect-square w-full rounded-[2rem] object-cover shadow-xl"
-        />
+        <Reveal className="overflow-hidden rounded-[2rem] shadow-xl">
+          <Image
+            src="/assets/features.jpg"
+            alt="Drone lowering a payload crate over misty fields"
+            width={1024}
+            height={1024}
+            loading="lazy"
+            className="aspect-square w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+          />
+        </Reveal>
 
         <div>
           {features.map((f, i) => {
@@ -71,11 +77,19 @@ export function Features() {
                     )}
                   </span>
                 </button>
-                {open && (
-                  <p className="pb-6 pr-10 text-sm leading-relaxed text-[#68756B]">
-                    {f.body}
-                  </p>
-                )}
+                <AnimatePresence initial={false}>
+                  {open && (
+                    <motion.p
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.22 }}
+                      className="overflow-hidden pb-6 pr-10 text-sm leading-relaxed text-[#68756B]"
+                    >
+                      {f.body}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}

@@ -1,3 +1,4 @@
+import { Stagger, staggerItem, MotionItem } from './motion';
 import { Logo } from './ui';
 
 // Define standard Lucide-styled SVGs for your social icons
@@ -93,8 +94,8 @@ const groups = [
 export function Footer() {
   return (
     <footer className="mt-8 rounded-[2rem] bg-[#0F2217] px-8 py-14 md:px-14">
-      <div className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-        <div>
+      <Stagger className="grid gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+        <MotionItem variants={staggerItem}>
           <Logo light />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#FDFDF8]/60">
             AI-powered crop advice, disease detection, and farm insights, built
@@ -112,10 +113,10 @@ export function Footer() {
               </a>
             ))}
           </div>
-        </div>
+        </MotionItem>
 
         {groups.map((g) => (
-          <div key={g.title}>
+          <MotionItem key={g.title} variants={staggerItem}>
             <h3 className="text-sm font-semibold text-[#FDFDF8]">{g.title}</h3>
             <ul className="mt-4 space-y-3">
               {g.links.map((l) => (
@@ -129,9 +130,9 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
+          </MotionItem>
         ))}
-      </div>
+      </Stagger>
 
       <div className="mt-12 border-t border-[#FDFDF8]/10 pt-6 text-xs text-[#FDFDF8]/50">
         © {new Date().getFullYear()} AgriSmart. All rights reserved.

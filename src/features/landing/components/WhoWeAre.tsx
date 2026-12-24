@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { Reveal } from '@/shared/components/layout/motion';
 import { Eyebrow, PillButton } from '@/shared/components/layout/ui';
 
 export function WhoWeAre() {
@@ -7,7 +8,7 @@ export function WhoWeAre() {
       id="who-we-are"
       className="grid gap-12 py-16 md:grid-cols-2 md:py-24"
     >
-      <div>
+      <Reveal>
         <Eyebrow>Who We Are</Eyebrow>
         <h2 className="mt-6 max-w-md text-3xl font-bold leading-tight md:text-5xl">
           We Help Farmers Grow Smarter, Not Harder
@@ -21,9 +22,9 @@ export function WhoWeAre() {
         <div className="mt-8">
           <PillButton variant="dark">Know More</PillButton>
         </div>
-      </div>
+      </Reveal>
 
-      <div className="relative">
+      <Reveal className="relative">
         <Image
           src="/assets/who-1.jpg"
           alt="Operator flying a spraying drone over a field at sunset"
@@ -40,7 +41,7 @@ export function WhoWeAre() {
           loading="lazy"
           className="-mt-16 w-1/2 rounded-[2rem] border-4 border-[#E7EBDA] object-cover shadow-xl"
         />
-      </div>
+      </Reveal>
     </section>
   );
 }

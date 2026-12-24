@@ -1,3 +1,8 @@
+import {
+  Stagger,
+  staggerItem,
+  MotionItem,
+} from '@/shared/components/layout/motion';
 import { Eyebrow } from '@/shared/components/layout/ui';
 
 type Item = { name: string; quote: string; brand?: string };
@@ -59,7 +64,10 @@ const columns: Item[][] = [
 
 function Card({ item }: { item: Item }) {
   return (
-    <div className="rounded-[1.75rem] border border-[#D4DAC8] bg-[#F2F4EA]/60 p-5 transition-all hover:-translate-y-1 hover:shadow-lg">
+    <MotionItem
+      hover
+      className="rounded-[1.75rem] border border-[#D4DAC8] bg-[#F2F4EA]/60 p-5 transition-shadow hover:shadow-lg"
+    >
       <div className="flex items-center gap-3">
         <span className="flex size-9 items-center justify-center rounded-full bg-[#132A1D] text-xs font-semibold text-[#FDFDF8]">
           {item.name.slice(0, 1)}
@@ -69,7 +77,7 @@ function Card({ item }: { item: Item }) {
       <p className="mt-4 text-sm leading-relaxed text-[#68756B]">
         “{item.quote}”
       </p>
-    </div>
+    </MotionItem>
   );
 }
 
@@ -81,18 +89,19 @@ export function Testimonials() {
         What Farmers & Partners Say About AgriSmart
       </h2>
 
-      <div className="mt-12 grid gap-6 text-left sm:grid-cols-2 lg:grid-cols-4">
+      <Stagger className="mt-12 grid gap-6 text-left sm:grid-cols-2 lg:grid-cols-4">
         {columns.map((col, i) => (
-          <div
+          <MotionItem
             key={i}
+            variants={staggerItem}
             className={`flex flex-col gap-6 ${i % 2 === 1 ? 'lg:mt-10' : ''}`}
           >
             {col.map((item) => (
               <Card key={item.quote} item={item} />
             ))}
-          </div>
+          </MotionItem>
         ))}
-      </div>
+      </Stagger>
     </section>
   );
 }

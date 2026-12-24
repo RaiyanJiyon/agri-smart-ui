@@ -326,3 +326,35 @@
 .spin-slow {
   animation: spin-slow 19s linear infinite;
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@layer components {
+  .hero-nav-link {
+    position: relative;
+  }
+  .hero-nav-link::after {
+    position: absolute;
+    right: 0;
+    bottom: -6px;
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    content: '';
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms var(--ease-standard);
+  }
+  .hero-nav-link:hover::after,
+  .hero-nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+}

@@ -1,12 +1,14 @@
+import { Reveal } from '@/shared/components/layout/motion';
+import { CountUp } from '@/shared/components/layout/CountUp';
 import { PillButton } from '@/shared/components/layout/ui';
 
 export function Stats() {
   return (
     <section className="py-8 md:py-12">
-      <div className="grid gap-10 rounded-[2rem] bg-[#132A1D] px-8 py-14 md:grid-cols-2 md:items-center md:px-14 md:py-20">
+      <Reveal className="grid gap-10 rounded-[2rem] bg-[#132A1D] px-8 py-14 md:grid-cols-2 md:items-center md:px-14 md:py-20">
         <div>
           <p className="text-5xl font-semibold text-[#FDFDF8] md:text-7xl">
-            50k+
+            <CountUp />
           </p>
           <p className="mt-3 text-[#FDFDF8]/80">
             Crop Recommendations Generated
@@ -25,7 +27,7 @@ export function Stats() {
             <PillButton>Get Started</PillButton>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

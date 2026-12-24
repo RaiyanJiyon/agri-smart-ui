@@ -1,5 +1,10 @@
 import { ArrowUpRight } from 'lucide-react';
 import Image from 'next/image';
+import {
+  Stagger,
+  staggerItem,
+  MotionItem,
+} from '@/shared/components/layout/motion';
 import { Eyebrow, PillButton } from '@/shared/components/layout/ui';
 
 const features = [
@@ -51,11 +56,14 @@ export function Products() {
         </div>
       </div>
 
-      <div className="mt-12 grid gap-6 md:grid-cols-3">
+      <Stagger className="mt-12 grid gap-6 md:grid-cols-3">
         {features.map(({ image, ...p }) => (
-          <article
+          <MotionItem
+            as="article"
             key={p.name}
-            className="group rounded-[2rem] bg-[#F2F4EA] p-3 transition-all hover:-translate-y-1 hover:shadow-xl"
+            variants={staggerItem}
+            hover
+            className="group rounded-[2rem] bg-[#F2F4EA] p-3 transition-shadow hover:shadow-xl"
           >
             <div className="flex aspect-[4/3] w-full items-center justify-center rounded-[1.5rem] bg-[#F2F4EA]">
               <Image
@@ -64,7 +72,7 @@ export function Products() {
                 width={512}
                 height={512}
                 unoptimized
-                className="size-36 object-contain md:size-40"
+                className="size-36 object-contain transition-transform duration-300 group-hover:scale-105 md:size-40"
               />
             </div>
             <div className="p-4">
@@ -80,9 +88,9 @@ export function Products() {
                 <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </a>
             </div>
-          </article>
+          </MotionItem>
         ))}
-      </div>
+      </Stagger>
     </section>
   );
 }

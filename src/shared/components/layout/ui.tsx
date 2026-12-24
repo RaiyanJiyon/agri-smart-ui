@@ -36,7 +36,7 @@ export function PillButton({
   return (
     <a
       href={href}
-      className={`group inline-flex items-center gap-2 rounded-full py-1.5 pl-5 pr-1.5 text-sm font-medium transition-all hover:-translate-y-0.5 hover:shadow-lg ${
+      className={`group inline-flex items-center gap-2 rounded-full py-1.5 pl-5 pr-1.5 text-sm font-medium transition-all hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D9A15B] active:translate-y-0 active:scale-[0.98] ${
         light
           ? 'bg-[#FDFDF8] text-[#132A1D] shadow-sm'
           : 'bg-[#132A1D] text-[#FDFDF8]'
@@ -44,7 +44,7 @@ export function PillButton({
     >
       {children}
       <span
-        className={`flex size-8 items-center justify-center rounded-full transition-transform group-hover:rotate-45 ${
+        className={`flex size-8 items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-0.5 group-hover:rotate-45 ${
           light ? 'bg-[#132A1D] text-[#FDFDF8]' : 'bg-[#FDFDF8] text-[#132A1D]'
         }`}
       >
