@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -9,6 +9,7 @@ import {
 } from 'motion/react';
 import { Menu, X, MousePointer2 } from 'lucide-react';
 import { Logo, PillButton } from '@/shared/components/layout/ui';
+import { readStoredAccessToken, useAuthStore } from '@/features/auth/store';
 import Image from 'next/image';
 
 const navLinks = [
@@ -20,6 +21,9 @@ const navLinks = [
 
 export function Hero() {
   const [open, setOpen] = useState(false);
+  const identity = useAuthStore((state) => state.identity);
+  const dashboardHref = identity ? '/dashboard' : '/login';
+  const dashboardLabel = identity ? 'Dashboard' : 'Login';
   const reduce = useReducedMotion();
   const headerRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
@@ -27,6 +31,13 @@ export function Hero() {
     offset: ['start start', 'end start'],
   });
   const backgroundY = useTransform(scrollYProgress, [0, 1], [0, 26]);
+
+  useEffect(() => {
+    if (!identity) {
+      const accessToken = readStoredAccessToken();
+      if (accessToken) useAuthStore.getState().setAccessToken(accessToken);
+    }
+  }, [identity]);
 
   return (
     <header ref={headerRef} className="relative">
@@ -69,7 +80,7 @@ export function Hero() {
 
             {/* FIX: Pass href directly to PillButton */}
             <div className="hidden lg:block">
-              <PillButton href="/login">Login</PillButton>
+              <PillButton href={dashboardHref}>{dashboardLabel}</PillButton>
             </div>
 
             <button
@@ -104,7 +115,7 @@ export function Hero() {
 
                 {/* FIX: Pass href directly to PillButton here as well */}
                 <div className="pt-1">
-                  <PillButton href="/login">Login</PillButton>
+                  <PillButton href={dashboardHref}>{dashboardLabel}</PillButton>
                 </div>
               </motion.div>
             )}
