@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import Image from 'next/image';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { z } from 'zod';
 import { AppShell } from '@/features/shared/AppShell';
 import { Button } from '@/components/ui/button';
@@ -203,8 +203,24 @@ function ChatMessages({
 
   if (loading)
     return (
-      <div className="p-6 text-center text-sm text-[#68756B]" role="status">
-        Loading messages…
+      <div
+        className="mx-auto w-full max-w-3xl space-y-7 px-4 py-6 sm:px-6"
+        role="status"
+        aria-label="Loading messages"
+        aria-busy="true"
+      >
+        <div className="flex justify-end" aria-hidden="true">
+          <div className="agri-skeleton h-12 w-2/3 max-w-md rounded-2xl rounded-br-md" />
+        </div>
+        <div className="flex items-start gap-3" aria-hidden="true">
+          <div className="agri-skeleton mt-1 size-8 shrink-0 rounded-full" />
+          <div className="w-full max-w-2xl space-y-3 pt-1">
+            <div className="agri-skeleton h-4 w-11/12 rounded-control" />
+            <div className="agri-skeleton h-4 w-full rounded-control" />
+            <div className="agri-skeleton h-4 w-4/5 rounded-control" />
+            <div className="agri-skeleton h-4 w-2/3 rounded-control" />
+          </div>
+        </div>
       </div>
     );
   if (orderedMessages.length === 0 && !pendingPrompt) {
@@ -293,7 +309,7 @@ export function AiAssistantView() {
   const [selectedConversationId, setSelectedConversationId] = useState<
     string | null
   >(null);
-  const [isNewDraft, setIsNewDraft] = useState(false);
+  const [isNewDraft, setIsNewDraft] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [input, setInput] = useState('');
   const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
@@ -304,6 +320,22 @@ export function AiAssistantView() {
   const [conversationToDelete, setConversationToDelete] =
     useState<Conversation | null>(null);
   const [deleteError, setDeleteError] = useState('');
+
+  useEffect(() => {
+    function handleNewConversation() {
+      setSelectedConversationId(null);
+      setIsNewDraft(true);
+      setInput('');
+      setMessageError('');
+      setConversationActionError('');
+      setPendingPrompt(null);
+      setRenaming(false);
+      setMobileOpen(false);
+    }
+
+    window.addEventListener('ai-assistant:new-conversation', handleNewConversation);
+    return () => window.removeEventListener('ai-assistant:new-conversation', handleNewConversation);
+  }, []);
 
   const conversations = useMemo(
     () =>
@@ -318,7 +350,7 @@ export function AiAssistantView() {
     ? undefined
     : (conversations.find(
         (conversation) => conversation._id === selectedConversationId
-      ) ?? conversations[0]);
+      ) ?? undefined);
   const messagesQuery = useConversationMessages(
     selectedConversation?._id ?? ''
   );
