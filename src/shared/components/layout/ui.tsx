@@ -1,4 +1,4 @@
-import { ArrowRight, Leaf } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import Image from 'next/image';
 
@@ -17,7 +17,6 @@ export function Eyebrow({
           : 'bg-[#F2F4EA] text-[#1F3527] border border-[#D4DAC8]'
       }`}
     >
-      <Leaf className="size-3.5" strokeWidth={2.2} />
       {children}
     </span>
   );
