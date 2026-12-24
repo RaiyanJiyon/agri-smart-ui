@@ -162,10 +162,9 @@ export function DiseaseDetectionView() {
       ),
     [reportsQuery.data]
   );
-  const selectedReport =
-    selectedReportId
-      ? reports.find((report) => report._id === selectedReportId)
-      : undefined;
+  const selectedReport = selectedReportId
+    ? reports.find((report) => report._id === selectedReportId)
+    : undefined;
 
   function acceptFile(file?: File) {
     if (!file) return;
