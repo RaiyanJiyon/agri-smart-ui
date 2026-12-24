@@ -14,6 +14,7 @@ import {
   type ProfileFormValues,
 } from './schemas';
 import { useCurrentProfile, useUpdateCurrentProfile } from './queries';
+import { ProfileAvatarEditor } from './ProfileAvatarEditor';
 
 const fields = [
   { name: 'firstName', label: 'First name', autoComplete: 'given-name' },
@@ -25,7 +26,6 @@ const fields = [
     placeholder: '01XXXXXXXXX',
   },
   { name: 'address', label: 'Address', autoComplete: 'street-address' },
-  { name: 'avatar', label: 'Avatar image URL', autoComplete: 'url' },
 ] as const;
 
 export function ProfileView() {
@@ -38,7 +38,6 @@ export function ProfileView() {
       lastName: '',
       phone: '',
       address: '',
-      avatar: '',
     },
   });
 
@@ -50,7 +49,6 @@ export function ProfileView() {
       lastName: profile.lastName ?? '',
       phone: profile.phone ?? '',
       address: profile.address ?? '',
-      avatar: profile.avatar ?? '',
     });
   }, [form, profileQuery.data]);
 
@@ -74,6 +72,8 @@ export function ProfileView() {
           title="Your profile"
           description="Keep your contact and farm account details up to date."
         />
+
+        <ProfileAvatarEditor />
 
         {profileQuery.isPending ? (
           <div className={`${cardClass} p-6`} role="status">
@@ -111,24 +111,14 @@ export function ProfileView() {
                 return (
                   <label
                     key={field.name}
-                    className={
-                      field.name === 'address' || field.name === 'avatar'
-                        ? 'sm:col-span-2'
-                        : ''
-                    }
+                    className={field.name === 'address' ? 'sm:col-span-2' : ''}
                   >
                     <span className="mb-2 block text-sm font-medium text-[#1F3527]">
                       {field.label}
                     </span>
                     <Input
                       {...form.register(field.name)}
-                      type={
-                        field.name === 'phone'
-                          ? 'tel'
-                          : field.name === 'avatar'
-                            ? 'url'
-                            : 'text'
-                      }
+                      type={field.name === 'phone' ? 'tel' : 'text'}
                       autoComplete={field.autoComplete}
                       placeholder={
                         'placeholder' in field ? field.placeholder : undefined

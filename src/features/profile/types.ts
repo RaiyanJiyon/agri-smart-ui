@@ -9,5 +9,5 @@ export interface Profile {
 }
 
 export type UpdateProfileInput = Partial<
-  Pick<Profile, 'firstName' | 'lastName' | 'phone' | 'avatar' | 'address'>
+  Pick<Profile, 'firstName' | 'lastName' | 'phone' | 'address'>
 >;

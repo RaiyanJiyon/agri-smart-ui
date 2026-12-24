@@ -32,14 +32,6 @@ export const profileFormSchema = z.object({
       'Enter a valid Bangladeshi phone number (01 followed by 9 digits).'
     ),
   address: optionalText(5, 300),
-  avatar: z
-    .string()
-    .trim()
-    .transform((value) => (value.length === 0 ? undefined : value))
-    .refine(
-      (value) => value === undefined || z.url().safeParse(value).success,
-      'Enter a valid image URL.'
-    ),
 });
 
 export type ProfileFormInput = z.input<typeof profileFormSchema>;

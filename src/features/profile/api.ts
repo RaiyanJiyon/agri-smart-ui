@@ -14,3 +14,21 @@ export function updateCurrentProfile(
     body: JSON.stringify(input),
   });
 }
+
+export function uploadCurrentAvatar(file: File): Promise<Profile> {
+  const body = new FormData();
+  body.append('image', file);
+
+  return apiRequest<Profile>('/profile/me/avatar', {
+    method: 'PUT',
+    authenticated: true,
+    body,
+  });
+}
+
+export function removeCurrentAvatar(): Promise<Profile> {
+  return apiRequest<Profile>('/profile/me/avatar', {
+    method: 'DELETE',
+    authenticated: true,
+  });
+}
