@@ -91,7 +91,7 @@ function Brand() {
 
 function AppSidebar() {
   const pathname = usePathname();
-  const { state, isMobile } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const identity = useAuthStore((store) => store.identity);
   const profileQuery = useCurrentProfile();
   const profile = profileQuery.data;
@@ -138,14 +138,14 @@ function AppSidebar() {
                   <SidebarMenuItem key={item.to}>
                     <SidebarMenuButton
                       render={<Link href={item.to} />}
-                      onClick={
-                        item.to === '/ai-assistant'
-                          ? () =>
-                              window.dispatchEvent(
-                                new Event('ai-assistant:new-conversation')
-                              )
-                          : undefined
-                      }
+                      onClick={() => {
+                        if (isMobile) setOpenMobile(false);
+                        if (item.to === '/ai-assistant') {
+                          window.dispatchEvent(
+                            new Event('ai-assistant:new-conversation')
+                          );
+                        }
+                      }}
                       isActive={active}
                       tooltip={item.title}
                       className={`ui-dim ui-focus h-11 rounded-control px-3 text-sm ${active ? 'bg-agri-field font-semibold text-agri-forest hover:bg-agri-field hover:text-agri-forest' : 'text-agri-surface/78 hover:bg-agri-surface/10 hover:text-agri-surface'}`}
@@ -168,6 +168,7 @@ function AppSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   render={<Link href="/profile" />}
+                  onClick={() => isMobile && setOpenMobile(false)}
                   isActive={pathname === '/profile'}
                   tooltip="Profile"
                   className={`ui-dim ui-focus h-11 rounded-control px-3 text-sm ${pathname === '/profile' ? 'bg-agri-field font-semibold text-agri-forest hover:bg-agri-field hover:text-agri-forest' : 'text-agri-surface/78 hover:bg-agri-surface/10 hover:text-agri-surface'}`}
@@ -179,6 +180,7 @@ function AppSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   render={<Link href="/farms" />}
+                  onClick={() => isMobile && setOpenMobile(false)}
                   isActive={pathname === '/farms'}
                   tooltip="Farms"
                   className={`ui-dim ui-focus h-11 rounded-control px-3 text-sm ${pathname === '/farms' ? 'bg-agri-field font-semibold text-agri-forest hover:bg-agri-field hover:text-agri-forest' : 'text-agri-surface/78 hover:bg-agri-surface/10 hover:text-agri-surface'}`}
