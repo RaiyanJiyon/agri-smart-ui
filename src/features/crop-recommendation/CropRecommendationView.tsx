@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { LoaderCircle, Sprout, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -535,6 +536,13 @@ export function CropRecommendationView() {
               <div
                 className={`${panelClass} flex min-h-72 flex-col justify-center border-agri-focus p-6 sm:p-8`}
               >
+                <Image
+                  src="/icons/crop.png"
+                  alt=""
+                  width={512}
+                  height={512}
+                  className="mb-4 size-24 object-contain"
+                />
                 <p className="text-xs font-semibold text-agri-text-muted">
                   Your next field decision
                 </p>

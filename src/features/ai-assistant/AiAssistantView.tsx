@@ -12,6 +12,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import { z } from 'zod';
 import { AppShell } from '@/features/shared/AppShell';
@@ -575,9 +576,13 @@ export function AiAssistantView() {
               )}
               {!selectedConversation ? (
                 <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-                  <span className="flex size-14 items-center justify-center rounded-full bg-[#E7EBDA] text-[#132A1D]">
-                    <Leaf className="size-6" />
-                  </span>
+                  <Image
+                    src="/icons/chatbot.png"
+                    alt=""
+                    width={512}
+                    height={512}
+                    className="size-32 object-contain"
+                  />
                   <h3 className="mt-5 text-xl font-semibold text-[#132A1D]">
                     Start a new conversation
                   </h3>

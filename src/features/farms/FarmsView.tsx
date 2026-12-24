@@ -1,7 +1,8 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { MapPin, Pencil, Plus, Tractor, Trash2 } from 'lucide-react';
+import { MapPin, Pencil, Plus, Trash2 } from 'lucide-react';
+import Image from 'next/image';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
@@ -295,9 +296,13 @@ export function FarmsView() {
           <div
             className={`${cardClass} flex flex-col items-center px-6 py-12 text-center`}
           >
-            <span className="flex size-14 items-center justify-center rounded-full bg-[#E7EBDA] text-[#132A1D]">
-              <Tractor className="size-6" />
-            </span>
+            <Image
+              src="/icons/tractor.png"
+              alt=""
+              width={512}
+              height={512}
+              className="size-24 object-contain"
+            />
             <h3 className="mt-4 text-lg font-semibold text-[#132A1D]">
               Add your first farm
             </h3>
