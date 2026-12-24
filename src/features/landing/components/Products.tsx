@@ -1,36 +1,30 @@
-import {
-  ArrowUpRight,
-  BarChart3,
-  Leaf,
-  MessageCircle,
-  ScanLine,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import Image from 'next/image';
 import { Eyebrow, PillButton } from '@/shared/components/layout/ui';
 
 const features = [
   {
-    Icon: Leaf,
+    image: '/icons/crop.png',
     name: 'AI Crop Recommendation',
     desc: "Personalized crop suggestions based on your soil's NPK levels, pH, rainfall, temperature, and humidity.",
   },
   {
-    Icon: ScanLine,
+    image: '/icons/disease_plant.png',
     name: 'Plant Disease Detection',
     desc: 'Upload a photo of your crop and get an instant AI diagnosis, so problems are caught before they spread.',
   },
   {
-    Icon: MessageCircle,
+    image: '/icons/chatbot.png',
     name: 'AI Farming Assistant',
     desc: 'Chat with an AI assistant for farming advice, answers, and practical guidance any time of day.',
   },
   {
-    Icon: BarChart3,
+    image: '/icons/dashboard.png',
     name: 'Personal Dashboard',
     desc: 'Track your farm activity, past recommendations, and diagnosis history in one simple dashboard.',
   },
   {
-    Icon: ShieldCheck,
+    image: '/icons/account-lockout.png',
     name: 'Secure Account & Login',
     desc: 'Safe, modern sign-in with multi-device sessions and account recovery, so your farm data stays yours.',
   },
@@ -58,15 +52,31 @@ export function Products() {
       </div>
 
       <div className="mt-12 grid gap-6 md:grid-cols-3">
-        {features.map(({ Icon, ...p }) => (
+        {features.map(({ image, ...p }) => (
           <article
             key={p.name}
             className="group rounded-[2rem] bg-[#F2F4EA] p-3 transition-all hover:-translate-y-1 hover:shadow-xl"
           >
             <div className="flex aspect-[4/3] w-full items-center justify-center rounded-[1.5rem] bg-[#F2F4EA]">
-              <span className="flex size-20 items-center justify-center rounded-full bg-[#132A1D] text-[#FDFDF8]">
-                <Icon className="size-9" strokeWidth={1.6} />
-              </span>
+              {p.name === 'Secure Account & Login' ? (
+                <span className="flex size-36 items-center justify-center rounded-[1.5rem] bg-[#E7EBDA] md:size-40">
+                  <Image
+                    src={image}
+                    alt=""
+                    width={512}
+                    height={512}
+                    className="size-28 object-contain md:size-32"
+                  />
+                </span>
+              ) : (
+                <Image
+                  src={image}
+                  alt=""
+                  width={512}
+                  height={512}
+                  className="size-36 object-contain md:size-40"
+                />
+              )}
             </div>
             <div className="p-4">
               <h3 className="text-lg font-semibold">{p.name}</h3>
