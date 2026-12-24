@@ -58,25 +58,14 @@ export function Products() {
             className="group rounded-[2rem] bg-[#F2F4EA] p-3 transition-all hover:-translate-y-1 hover:shadow-xl"
           >
             <div className="flex aspect-[4/3] w-full items-center justify-center rounded-[1.5rem] bg-[#F2F4EA]">
-              {p.name === 'Secure Account & Login' ? (
-                <span className="flex size-36 items-center justify-center rounded-[1.5rem] bg-[#E7EBDA] md:size-40">
-                  <Image
-                    src={image}
-                    alt=""
-                    width={512}
-                    height={512}
-                    className="size-28 object-contain md:size-32"
-                  />
-                </span>
-              ) : (
-                <Image
-                  src={image}
-                  alt=""
-                  width={512}
-                  height={512}
-                  className="size-36 object-contain md:size-40"
-                />
-              )}
+              <Image
+                src={image}
+                alt=""
+                width={512}
+                height={512}
+                unoptimized
+                className="size-36 object-contain md:size-40"
+              />
             </div>
             <div className="p-4">
               <h3 className="text-lg font-semibold">{p.name}</h3>
