@@ -364,8 +364,15 @@ export function AiAssistantView() {
       setMobileOpen(false);
     }
 
-    window.addEventListener('ai-assistant:new-conversation', handleNewConversation);
-    return () => window.removeEventListener('ai-assistant:new-conversation', handleNewConversation);
+    window.addEventListener(
+      'ai-assistant:new-conversation',
+      handleNewConversation
+    );
+    return () =>
+      window.removeEventListener(
+        'ai-assistant:new-conversation',
+        handleNewConversation
+      );
   }, []);
 
   const conversations = useMemo(
