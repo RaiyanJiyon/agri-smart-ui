@@ -2,11 +2,11 @@
 
 import {
   Check,
+  Ellipsis,
   Leaf,
   LoaderCircle,
   Menu,
-  MessageCircle,
-  Pencil,
+  PencilLine,
   Plus,
   Search,
   Trash2,
@@ -18,6 +18,12 @@ import { z } from 'zod';
 import { AppShell } from '@/features/shared/AppShell';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import {
   Dialog,
   DialogContent,
@@ -85,6 +91,7 @@ function ConversationList({
   error,
   onSelect,
   onNew,
+  onEdit,
   onDelete,
 }: {
   conversations: Conversation[];
@@ -93,6 +100,7 @@ function ConversationList({
   error?: string;
   onSelect: (id: string) => void;
   onNew: () => void;
+  onEdit: (conversation: Conversation) => void;
   onDelete: (conversation: Conversation) => void;
 }) {
   const [search, setSearch] = useState('');
@@ -162,16 +170,39 @@ function ConversationList({
                     {formatActivity(conversation.lastActivityAt)}
                   </span>
                 </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Delete ${conversation.title}`}
-                  onClick={() => onDelete(conversation)}
-                  className="mr-1 size-8 shrink-0 rounded-full text-[#68756B] opacity-70 hover:bg-[#FDECEA] hover:text-[#B42318] sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
-                >
-                  <Trash2 className="size-4" />
-                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Actions for ${conversation.title}`}
+                        className="mr-1 size-8 shrink-0 rounded-full text-[#68756B] hover:bg-[#E7EBDA] hover:text-[#132A1D] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100"
+                      />
+                    }
+                  >
+                    <Ellipsis className="size-4" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-36 rounded-xl border border-[#D4DAC8] bg-[#FDFDF8] p-1 text-[#132A1D]"
+                  >
+                    <DropdownMenuItem
+                      onClick={() => onEdit(conversation)}
+                      className="rounded-lg px-2 py-2 focus:bg-[#E7EBDA] focus:text-[#132A1D]"
+                    >
+                      <PencilLine className="size-4" /> Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onClick={() => onDelete(conversation)}
+                      className="rounded-lg px-2 py-2"
+                    >
+                      <Trash2 className="size-4" /> Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             ))}
           </>
@@ -478,6 +509,11 @@ export function AiAssistantView() {
       }
       onSelect={selectConversation}
       onNew={startNewConversation}
+      onEdit={(conversation) => {
+        selectConversation(conversation._id);
+        setRenameValue(conversation.title);
+        setRenaming(true);
+      }}
       onDelete={(conversation) => {
         setDeleteError('');
         setConversationToDelete(conversation);
@@ -563,37 +599,7 @@ export function AiAssistantView() {
                       {selectedConversation?.title ?? 'New conversation'}
                     </h2>
                   )}
-                  <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#68756B]">
-                    <span className="size-1.5 rounded-full bg-[#4F8A5B]" />
-                    AgriSmart assistant
-                  </p>
                 </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                {selectedConversation && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Rename conversation"
-                    onClick={() => {
-                      setRenameValue(selectedConversation.title);
-                      setRenaming(true);
-                    }}
-                    className="size-9 rounded-full text-[#68756B] hover:bg-[#E7EBDA] hover:text-[#132A1D]"
-                  >
-                    <Pencil className="size-4" />
-                  </Button>
-                )}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Conversation details"
-                  className="hidden size-9 rounded-full text-[#68756B] hover:bg-[#E7EBDA] hover:text-[#132A1D] sm:inline-flex"
-                >
-                  <MessageCircle className="size-4" />
-                </Button>
               </div>
             </div>
 
