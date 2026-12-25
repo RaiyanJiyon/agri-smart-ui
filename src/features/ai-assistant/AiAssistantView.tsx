@@ -114,7 +114,7 @@ function ConversationList({
         <Button
           type="button"
           onClick={onNew}
-          className="h-11 w-full rounded-full bg-[#132A1D] text-[#FDFDF8] hover:bg-[#1F3527]"
+          className="h-11 w-full rounded-full bg-[#132A1D] text-[#FDFDF8] hover:bg-[#1F3527] cursor-pointer"
         >
           <Plus className="size-4" /> New conversation
         </Button>

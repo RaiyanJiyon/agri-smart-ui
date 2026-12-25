@@ -116,7 +116,7 @@ export function FarmsView() {
             <Button
               type="button"
               onClick={openCreateForm}
-              className="h-11 rounded-full bg-[#132A1D] px-5 text-[#FDFDF8] hover:bg-[#1F3527]"
+              className="h-11 rounded-full bg-[#132A1D] px-5 text-[#FDFDF8] hover:bg-[#1F3527] cursor-pointer"
             >
               <Plus className="size-4" /> Add farm
             </Button>

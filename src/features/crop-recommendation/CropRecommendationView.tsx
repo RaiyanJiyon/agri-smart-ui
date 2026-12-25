@@ -488,7 +488,7 @@ export function CropRecommendationView() {
                   profileQuery.isPending ||
                   !profileQuery.data?._id
                 }
-                className="ui-focus ui-press min-h-11 rounded-control bg-agri-forest px-5 font-semibold text-agri-surface hover:bg-agri-forest-hover"
+                className="ui-focus ui-press min-h-11 rounded-control bg-agri-forest px-5 font-semibold text-agri-surface hover:bg-agri-forest-hover cursor-pointer disabled:cursor-not-allowed disabled:bg-agri-forest/50 disabled:text-agri-surface/50"
               >
                 {createRecommendation.isPending
                   ? 'Submitting…'
@@ -624,7 +624,7 @@ export function CropRecommendationView() {
                       type="button"
                       aria-label={`View recommendation details for ${item.inputParameters.location}, ${formatDate(item.requestedAt)}`}
                       onClick={() => setDetailRecommendationId(item._id)}
-                      className="ui-focus grid min-w-0 gap-4 rounded-control text-left sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:col-span-3 lg:grid-cols-subgrid"
+                      className="ui-focus grid min-w-0 cursor-pointer gap-4 rounded-control text-left sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:col-span-3 lg:grid-cols-subgrid"
                     >
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold leading-5 text-agri-text">

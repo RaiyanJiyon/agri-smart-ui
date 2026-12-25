@@ -166,7 +166,7 @@ export function ProfileView() {
               <Button
                 type="submit"
                 disabled={updateProfile.isPending}
-                className="h-11 rounded-full bg-[#132A1D] px-6 text-[#FDFDF8] hover:bg-[#1F3527]"
+                className="h-11 rounded-full bg-[#132A1D] px-6 text-[#FDFDF8] hover:bg-[#1F3527] cursor-pointer"
               >
                 {updateProfile.isPending ? 'Saving…' : 'Save profile'}
               </Button>

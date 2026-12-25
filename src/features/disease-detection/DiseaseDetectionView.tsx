@@ -342,7 +342,7 @@ export function DiseaseDetectionView() {
                   profileQuery.isPending ||
                   !profileQuery.data?._id
                 }
-                className="h-12 rounded-full bg-[#132A1D] px-6 font-semibold text-[#FDFDF8] hover:bg-[#1F3527]"
+                className="h-12 rounded-full bg-[#132A1D] px-6 font-semibold text-[#FDFDF8] hover:bg-[#1F3527] cursor-pointer disabled:cursor-not-allowed disabled:bg-[#132A1D]/50 disabled:text-[#FDFDF8]/50"
               >
                 {createReport.isPending ? 'Uploading…' : 'Analyze image'}{' '}
                 <Microscope className="size-4" />
@@ -505,7 +505,7 @@ export function DiseaseDetectionView() {
                         variant="ghost"
                         size="icon"
                         aria-label={`Delete report from ${formatDate(report.requestedAt)}`}
-                        className="size-8 rounded-full text-[#68756B] hover:bg-[#FDECEA] hover:text-[#B42318]"
+                        className="size-8 cursor-pointer rounded-full text-[#68756B] hover:bg-[#FDECEA] hover:text-[#B42318]"
                         onClick={() => {
                           deleteReport.reset();
                           setConfirmDeleteId(report._id);
