@@ -16,6 +16,7 @@ import {
 import { Heading } from './AuthHeading';
 import { ApiError } from '@/shared/api/api-error';
 import { login } from './api';
+import { useAuthStore } from './store';
 
 function getSafeDestination(path: string | null) {
   if (!path?.startsWith('/')) return '/dashboard';
@@ -26,6 +27,19 @@ function getSafeDestination(path: string | null) {
   } catch {
     return '/dashboard';
   }
+}
+
+function isAdminDestination(path: string) {
+  return path === '/admin' || path.startsWith('/admin/');
+}
+
+function getRoleDestination(requestedPath: string | null) {
+  const role = useAuthStore.getState().identity?.role;
+  const destination = getSafeDestination(requestedPath);
+  if (role === 'admin') {
+    return isAdminDestination(destination) ? destination : '/admin';
+  }
+  return isAdminDestination(destination) ? '/dashboard' : destination;
 }
 
 export function LoginForm() {
@@ -48,7 +62,7 @@ export function LoginForm() {
       const requestedPath = new URLSearchParams(window.location.search).get(
         'next'
       );
-      router.replace(getSafeDestination(requestedPath));
+      router.replace(getRoleDestination(requestedPath));
       router.refresh();
     } catch (cause) {
       setError(

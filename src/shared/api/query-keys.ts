@@ -34,4 +34,9 @@ export const queryKeys = {
   notifications: createResourceQueryKeys('notification'),
   adminUsers: createResourceQueryKeys('admin-users'),
   adminActivities: createResourceQueryKeys('admin-activities'),
+  adminDashboard: {
+    all: ['admin-dashboard'] as const,
+    statistics: ['admin-dashboard', 'statistics'] as const,
+    aiUsage: ['admin-dashboard', 'ai-usage'] as const,
+  },
 };
