@@ -7,6 +7,7 @@ import { useAuthStore } from './store';
 import { useCurrentProfile } from '@/features/profile/queries';
 import { ApiError } from '@/shared/api/api-error';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 
 export function ProtectedRoute({
   children,
@@ -57,10 +58,12 @@ export function ProtectedRoute({
   ) {
     return (
       <div
-        className="flex min-h-[50vh] items-center justify-center text-sm text-[#68756B]"
-        role="status"
+        className="flex min-h-[50vh] items-center justify-center"
       >
-        Checking your session…
+        <Spinner
+          className="size-6 text-[#21633A]"
+          aria-label="Checking your session"
+        />
       </div>
     );
   }
