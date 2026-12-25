@@ -58,18 +58,18 @@ The backend must have this account provisioned and marked as verified for these 
 
 ## 🛠️ Technology Stack
 
-| Component | Technology |
-| :--- | :--- |
-| **Framework** | Next.js 16 (App Router) |
-| **Language** | TypeScript 5 |
-| **UI** | React 19, Tailwind CSS 4, Base UI, Lucide |
-| **Data & Client State** | TanStack Query 5, Zustand 5 |
-| **Forms & Validation** | React Hook Form, Zod 4 |
-| **Charts & Animation** | Recharts, Motion |
-| **Testing** | Vitest 5, v8 Coverage |
-| **Linting & Formatting** | ESLint 9, Prettier 3 |
-| **Package Manager** | `pnpm` 11.1.2 |
-| **Node.js** | 22.x (used in CI) |
+| Component                | Technology                                |
+| :----------------------- | :---------------------------------------- |
+| **Framework**            | Next.js 16 (App Router)                   |
+| **Language**             | TypeScript 5                              |
+| **UI**                   | React 19, Tailwind CSS 4, Base UI, Lucide |
+| **Data & Client State**  | TanStack Query 5, Zustand 5               |
+| **Forms & Validation**   | React Hook Form, Zod 4                    |
+| **Charts & Animation**   | Recharts, Motion                          |
+| **Testing**              | Vitest 5, v8 Coverage                     |
+| **Linting & Formatting** | ESLint 9, Prettier 3                      |
+| **Package Manager**      | `pnpm` 11.1.2                             |
+| **Node.js**              | 22.x (used in CI)                         |
 
 ---
 
