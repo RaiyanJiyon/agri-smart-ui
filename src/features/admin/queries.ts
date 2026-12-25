@@ -43,13 +43,22 @@ export function useAdminUser(userId: string, enabled: boolean) {
 export function useUpdateAdminUserStatus() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ userId, status }: { userId: string; status: AdminUserStatus }) =>
-      updateAdminUserStatus(userId, status),
+    mutationFn: ({
+      userId,
+      status,
+    }: {
+      userId: string;
+      status: AdminUserStatus;
+    }) => updateAdminUserStatus(userId, status),
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.adminUsers.all }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.adminActivities.all }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.adminDashboard.all }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.adminActivities.all,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.adminDashboard.all,
+        }),
       ]);
     },
   });

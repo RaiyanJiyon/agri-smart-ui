@@ -8,7 +8,10 @@ import {
   AdminQueryState,
 } from '@/features/admin/AdminComponents';
 import { useAdminActivities, useAdminActivity } from '@/features/admin/queries';
-import type { AdminActivity, AdminActivityAction } from '@/features/admin/types';
+import type {
+  AdminActivity,
+  AdminActivityAction,
+} from '@/features/admin/types';
 
 const pageSize = 25;
 const actions: AdminActivityAction[] = [
@@ -53,7 +56,9 @@ export default function AdminActivityPage() {
           >
             <option value="">All actions</option>
             {actions.map((item) => (
-              <option key={item} value={item}>{actionLabel(item)}</option>
+              <option key={item} value={item}>
+                {actionLabel(item)}
+              </option>
             ))}
           </select>
         </label>
@@ -65,15 +70,22 @@ export default function AdminActivityPage() {
         onRetry={() => void activity.refetch()}
       >
         {activity.data && activity.data.activities.length > 0 && (
-          <section className="overflow-hidden rounded-panel border border-agri-border bg-agri-surface" aria-label="Administrative activity">
+          <section
+            className="overflow-hidden rounded-panel border border-agri-border bg-agri-surface"
+            aria-label="Administrative activity"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-agri-border px-4 py-3 sm:px-5">
               <h2 className="font-semibold">Activity log</h2>
               <p className="text-sm text-agri-text-muted">
-                {new Intl.NumberFormat().format(activity.data.pagination.total)} records
+                {new Intl.NumberFormat().format(activity.data.pagination.total)}{' '}
+                records
               </p>
             </div>
             {activity.isError && (
-              <p role="status" className="border-b border-agri-border bg-agri-pending-bg px-4 py-3 text-sm text-agri-pending-text">
+              <p
+                role="status"
+                className="border-b border-agri-border bg-agri-pending-bg px-4 py-3 text-sm text-agri-pending-text"
+              >
                 Couldn’t refresh the audit log. Showing saved records.
               </p>
             )}
@@ -104,10 +116,16 @@ function ActivityRow({ item }: { item: AdminActivity }) {
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(180px,0.65fr)_auto] md:items-center">
         <div className="flex min-w-0 items-start gap-3">
           <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-control bg-agri-field text-agri-focus">
-            {item.targetUserId ? <UserRound className="size-4" aria-hidden="true" /> : <Activity className="size-4" aria-hidden="true" />}
+            {item.targetUserId ? (
+              <UserRound className="size-4" aria-hidden="true" />
+            ) : (
+              <Activity className="size-4" aria-hidden="true" />
+            )}
           </span>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold">{actionLabel(item.action)}</h3>
+            <h3 className="text-sm font-semibold">
+              {actionLabel(item.action)}
+            </h3>
             <p className="mt-1 break-words text-sm text-agri-text-muted">
               {item.targetUserId
                 ? `${item.targetUserId.name} · ${item.targetUserId.email}`
@@ -121,7 +139,10 @@ function ActivityRow({ item }: { item: AdminActivity }) {
           <p className="truncate text-agri-text-muted">{item.adminId.email}</p>
         </div>
         <div className="flex items-center justify-between gap-2 md:justify-end">
-          <time className="text-xs text-agri-text-muted" dateTime={item.createdAt}>
+          <time
+            className="text-xs text-agri-text-muted"
+            dateTime={item.createdAt}
+          >
             {formatDate(item.createdAt)}
           </time>
           <button
@@ -131,16 +152,23 @@ function ActivityRow({ item }: { item: AdminActivity }) {
             className="ui-focus inline-flex min-h-10 items-center gap-1 rounded-control px-2 text-sm font-medium text-agri-focus hover:bg-agri-field"
           >
             {expanded ? 'Hide' : 'Details'}
-            <ChevronDown className={`size-4 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+            <ChevronDown
+              className={`size-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
           </button>
         </div>
       </div>
       {expanded && (
         <div className="mt-4 rounded-row bg-agri-canvas p-4" aria-live="polite">
           {details.isPending ? (
-            <p role="status" className="text-sm text-agri-text-muted">Loading activity details…</p>
+            <p role="status" className="text-sm text-agri-text-muted">
+              Loading activity details…
+            </p>
           ) : details.isError ? (
-            <p role="alert" className="text-sm text-agri-error-text">Couldn’t load activity details.</p>
+            <p role="alert" className="text-sm text-agri-error-text">
+              Couldn’t load activity details.
+            </p>
           ) : details.data ? (
             <dl className="grid gap-4 text-sm sm:grid-cols-2">
               <div>
@@ -153,16 +181,23 @@ function ActivityRow({ item }: { item: AdminActivity }) {
               </div>
               <div>
                 <dt className="text-xs text-agri-text-muted">IP address</dt>
-                <dd className="mt-1 break-all font-medium">{details.data.ipAddress || 'Not recorded'}</dd>
+                <dd className="mt-1 break-all font-medium">
+                  {details.data.ipAddress || 'Not recorded'}
+                </dd>
               </div>
-              {details.data.metadata && Object.keys(details.data.metadata).length > 0 && (
-                <div className="sm:col-span-2">
-                  <dt className="text-xs text-agri-text-muted">Action metadata</dt>
-                  <dd className="mt-1 overflow-x-auto rounded-control border border-agri-border bg-agri-surface p-3">
-                    <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-5">{JSON.stringify(details.data.metadata, null, 2)}</pre>
-                  </dd>
-                </div>
-              )}
+              {details.data.metadata &&
+                Object.keys(details.data.metadata).length > 0 && (
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs text-agri-text-muted">
+                      Action metadata
+                    </dt>
+                    <dd className="mt-1 overflow-x-auto rounded-control border border-agri-border bg-agri-surface p-3">
+                      <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-5">
+                        {JSON.stringify(details.data.metadata, null, 2)}
+                      </pre>
+                    </dd>
+                  </div>
+                )}
             </dl>
           ) : null}
         </div>

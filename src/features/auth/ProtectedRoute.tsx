@@ -57,9 +57,7 @@ export function ProtectedRoute({
     (requireAdmin && role !== 'admin')
   ) {
     return (
-      <div
-        className="flex min-h-[50vh] items-center justify-center"
-      >
+      <div className="flex min-h-[50vh] items-center justify-center">
         <Spinner
           className="size-6 text-[#21633A]"
           aria-label="Checking your session"

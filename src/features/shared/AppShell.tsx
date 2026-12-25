@@ -75,6 +75,7 @@ const adminItems = [
 
 function Brand() {
   const { state, isMobile } = useSidebar();
+  const isAdmin = useAuthStore((store) => store.identity?.role === 'admin');
   return (
     <Link
       href="/"
@@ -91,9 +92,16 @@ function Brand() {
         />
       </span>
       {(state === 'expanded' || isMobile) && (
-        <span className="text-xl font-semibold tracking-[-0.02em]">
-          AgriSmart
-        </span>
+        <>
+          <span className="text-xl font-semibold tracking-[-0.02em]">
+            AgriSmart
+          </span>
+          {isAdmin && (
+            <span className="ml-auto rounded-pill border border-agri-surface/20 bg-agri-surface/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-agri-surface/80">
+              Admin
+            </span>
+          )}
+        </>
       )}
     </Link>
   );
