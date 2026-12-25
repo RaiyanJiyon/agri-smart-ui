@@ -45,6 +45,15 @@ The app includes a public landing page, account and recovery flows, farmer works
 - **🛡️ Administration:** Dedicated admin area with dashboard, user, activity, and AI usage pages.
 - **🔌 API Integration:** Shared request client handles credentials, bearer tokens, response envelopes, API errors, and authenticated token refresh.
 
+## 🔑 Demo Account
+
+Use this pre-created account to explore the application without registering or waiting for an email verification message. It provides a convenient walkthrough when verification email delivery is delayed or unavailable on the email provider's free tier.
+
+- **Email:** `demo@agrismart.com`
+- **Password:** `Demoaccount1234#&`
+
+The backend must have this account provisioned and marked as verified for these credentials to work. Keep it limited to demo data and a non-admin role; do not use it for personal or sensitive information.
+
 ---
 
 ## 🛠️ Technology Stack
