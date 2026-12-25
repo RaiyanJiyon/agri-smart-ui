@@ -68,10 +68,7 @@ export function ProfileView() {
   return (
     <AppShell title="Profile">
       <div className="mx-auto max-w-3xl">
-        <PageIntro
-          title="Your profile"
-          description="Keep your contact and farm account details up to date."
-        />
+        <PageIntro title="Your profile" />
 
         <ProfileAvatarEditor />
 

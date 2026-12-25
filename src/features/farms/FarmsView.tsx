@@ -112,7 +112,6 @@ export function FarmsView() {
       <div className="mx-auto max-w-[1200px]">
         <PageIntro
           title="Your farms"
-          description="Keep your field locations and areas organized in one place."
           aside={
             <Button
               type="button"

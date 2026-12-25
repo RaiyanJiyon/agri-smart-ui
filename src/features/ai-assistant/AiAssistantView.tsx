@@ -631,11 +631,6 @@ export function AiAssistantView() {
                   <h3 className="mt-5 text-xl font-semibold text-[#132A1D]">
                     Start a new conversation
                   </h3>
-                  <p className="mt-2 max-w-md text-sm leading-6 text-[#68756B]">
-                    Ask about crops, soil, pests, or other farming questions.
-                    Your conversation will be saved when you send the first
-                    message.
-                  </p>
                   {isSending && (
                     <p
                       role="status"

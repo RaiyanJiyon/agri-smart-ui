@@ -211,10 +211,7 @@ export function DiseaseDetectionView() {
   return (
     <AppShell title="Disease Detection">
       <div className="mx-auto max-w-[1440px]">
-        <PageIntro
-          title="Plant disease detection"
-          description="Upload a clear photo of a crop leaf to check for signs of disease."
-        />
+        <PageIntro title="Plant disease detection" />
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)]">
           <form onSubmit={submitImage} className={`${cardClass} p-5 sm:p-7`}>
             <div className="mb-5 flex items-center gap-3">

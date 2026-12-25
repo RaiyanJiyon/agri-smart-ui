@@ -9,7 +9,7 @@ export function PageIntro({
   aside,
 }: {
   title: string;
-  description: string;
+  description?: string;
   aside?: ReactNode;
 }) {
   return (
@@ -18,9 +18,11 @@ export function PageIntro({
         <h1 className="text-2xl font-semibold text-[#132A1D] sm:text-3xl">
           {title}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#68756B] sm:text-base">
-          {description}
-        </p>
+        {description && (
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#68756B] sm:text-base">
+            {description}
+          </p>
+        )}
       </div>
       {aside}
     </div>

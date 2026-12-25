@@ -348,10 +348,7 @@ export function CropRecommendationView() {
   return (
     <AppShell title="Crop Recommendation">
       <div className="mx-auto max-w-[1440px]">
-        <PageIntro
-          title="Crop recommendation"
-          description="Assess a field using its soil profile and local climate conditions."
-        />
+        <PageIntro title="Crop recommendation" />
 
         <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.12fr)_minmax(320px,0.88fr)]">
           <form
