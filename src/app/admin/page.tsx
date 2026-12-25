@@ -9,7 +9,7 @@ import {
   Sprout,
   Users,
 } from 'lucide-react';
-import { AdminPageIntro, AdminQueryState } from '@/features/admin/AdminShell';
+import { AdminPageIntro, AdminQueryState } from '@/features/admin/AdminComponents';
 import {
   useAdminAIUsageStatistics,
   useAdminDashboardStatistics,

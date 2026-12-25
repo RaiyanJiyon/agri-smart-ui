@@ -6,7 +6,7 @@ import {
   AdminPageIntro,
   AdminPagination,
   AdminQueryState,
-} from '@/features/admin/AdminShell';
+} from '@/features/admin/AdminComponents';
 import { useAdminActivities, useAdminActivity } from '@/features/admin/queries';
 import type { AdminActivity, AdminActivityAction } from '@/features/admin/types';
 

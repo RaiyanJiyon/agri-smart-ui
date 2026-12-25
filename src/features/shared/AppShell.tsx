@@ -3,12 +3,15 @@
 import {
   Bot,
   Circle,
+  Activity,
+  BarChart3,
   LayoutDashboard,
   LogOut,
   Map,
   Microscope,
   Settings,
   Sprout,
+  Users,
   UserRound,
 } from 'lucide-react';
 import * as React from 'react';
@@ -63,6 +66,13 @@ const mainItems = [
   { title: 'AI Assistant', to: '/ai-assistant' as const, icon: Bot },
 ];
 
+const adminItems = [
+  { title: 'Overview', to: '/admin' as const, icon: LayoutDashboard },
+  { title: 'Users', to: '/admin/users' as const, icon: Users },
+  { title: 'Audit activity', to: '/admin/activity' as const, icon: Activity },
+  { title: 'AI usage', to: '/admin/ai-usage' as const, icon: BarChart3 },
+];
+
 function Brand() {
   const { state, isMobile } = useSidebar();
   return (
@@ -93,6 +103,8 @@ function AppSidebar() {
   const pathname = usePathname();
   const { state, isMobile, setOpenMobile } = useSidebar();
   const identity = useAuthStore((store) => store.identity);
+  const isAdmin = identity?.role === 'admin';
+  const navigationItems = isAdmin ? adminItems : mainItems;
   const profileQuery = useCurrentProfile();
   const profile = profileQuery.data;
   const profileName = [profile?.firstName, profile?.lastName]
@@ -132,7 +144,7 @@ function AppSidebar() {
         <SidebarGroup className="p-0">
           <SidebarGroupContent>
             <SidebarMenu className="gap-1">
-              {mainItems.map((item) => {
+              {navigationItems.map((item) => {
                 const active = pathname === item.to;
                 return (
                   <SidebarMenuItem key={item.to}>

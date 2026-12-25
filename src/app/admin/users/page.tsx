@@ -8,7 +8,7 @@ import {
   AdminPageIntro,
   AdminPagination,
   AdminQueryState,
-} from '@/features/admin/AdminShell';
+} from '@/features/admin/AdminComponents';
 import {
   useAdminUser,
   useAdminUsers,

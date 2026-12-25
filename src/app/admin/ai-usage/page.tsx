@@ -1,7 +1,7 @@
 'use client';
 
 import { Bot, Check, Clock3, Coins, X } from 'lucide-react';
-import { AdminPageIntro, AdminQueryState } from '@/features/admin/AdminShell';
+import { AdminPageIntro, AdminQueryState } from '@/features/admin/AdminComponents';
 import { useAdminAIUsageStatistics } from '@/features/admin/queries';
 
 const number = new Intl.NumberFormat();
